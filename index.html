@@ -874,7 +874,7 @@ var state = {
   sheetSending:false, sheetSent:false, sheetArmPractice:false,
   sheetConfirmed:false, sheetUnverified:false, submissionId:"",
   sheetSentEmail:"", emailReportSending:false, emailReportSentTo:[],
-  stageScores:[], stageStartScore:0
+  stageScores:[], stageStartScore:0, finishedAt:""
 };
 
 function clueFor(stageIdx, word, qIdx){
@@ -933,7 +933,7 @@ function resetRun(mode){
   state.mode = mode; state.stage = 0; state.score = 0; state.q = 0;
   state.takenStage = 0; state.takenTotal = 0; state.answered = 0; state.correctTotal = 0;
   state.missed = []; state.finished = false; state.reachedStage = 0; state.clearedAll = false;
-  state.stageScores = []; state.stageStartScore = 0;
+  state.stageScores = []; state.stageStartScore = 0; state.finishedAt = "";
   var em = $("input-email"); if(em) em.value = ""; /* don't carry one student's email into the next run */
   state.locked = true;
 }
@@ -1226,6 +1226,43 @@ function vipBadge(score){
   return {cls:"", text:"差 " + (VIP_LINE - score) + " 分達 VIP 線 · " + (VIP_LINE - score) + " pts to the VIP line"};
 }
 function stageLabelOf(r){ return r.stage === 0 ? "特訓 Review Drill" : "第 " + r.stage + " 關 · " + r.name; }
+/* Detailed check-out report data for the emailed HTML attachment: the
+   receiver builds the full report (stats, floor-by-floor VIP table and the
+   review list with collocations) from these fields, so both the score send
+   and the email-only resend must carry exactly the same report payload. */
+function reportStageLabel(){
+  if(state.mode === "training") return "錯題特訓 Review Drill";
+  if(state.clearedAll) return "登頂 · 六關全通過 All 6 floors cleared";
+  var i = Math.max(0, Math.min(STAGES.length - 1, state.reachedStage - 1));
+  return "到達第 " + state.reachedStage + " 關（" + STAGES[i].zh + "） Reached Floor " +
+    state.reachedStage + " (" + STAGES[i].short + ")";
+}
+function buildReportPayload(missed){
+  return {
+    score: state.score,
+    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
+    stageLabel: reportStageLabel(),
+    reachedStage: state.reachedStage,
+    cleared: !!state.clearedAll,
+    mode: state.mode,
+    cardsTaken: state.takenTotal,
+    cardsTotal: state.answered,
+    takenTotal: state.takenTotal, /* kept for receiver compatibility */
+    answered: state.answered,
+    accuracy: state.answered ? Math.round(100 * state.correctTotal / state.answered) : null,
+    stageScores: state.stageScores.map(function(r){
+      return {stage:r.stage, name:r.name, en:r.en, score:r.score, taken:r.taken,
+              answered:r.answered, passed:!!r.passed, vip:r.score >= VIP_LINE};
+    }),
+    reviewCount: missed.length,
+    reviewWords: missed.map(function(x){ return x.w; }),
+    reviewDetails: missed.map(function(x){
+      return {word:x.w, pos:x.pos, zh:x.zh, definition:x.def,
+              collocation:x.col.replace(/___/g, x.w), note:x.note || ""};
+    }),
+    timestamp: state.finishedAt || new Date().toISOString()
+  };
+}
 function renderStageReport(){
   var head = "<div class='sr-head'><span>樓層 FLOOR</span><span>分數 SCORE</span><span>搶牌 CARDS</span><span>VIP 門檻 VIP LINE（900 分 pts）</span></div>";
   var rows = state.stageScores.map(function(r){
@@ -1403,6 +1440,9 @@ function postViaJsonp(payload, wantEmail){
      confirmation. Resolves true only when the receiver confirms. */
   if(jsonpState === "no") return Promise.resolve(false);
   var slim = {};
+  /* reviewDetails is too long for a script-tag URL; the POST transports
+     above carry the full detailed report, and this last-resort channel
+     still sends every stat plus the review word list. */
   Object.keys(payload).forEach(function(k){ if(k !== "reviewDetails") slim[k] = payload[k]; });
   return jsonpRequest({action:"submit", payload:JSON.stringify(slim)}, 10000).then(function(data){
     if(!data || !data.ok) return false;
@@ -1503,17 +1543,12 @@ function sendEmailReportOnly(){
     return;
   }
   var missed = uniqueMissed();
-  var payload = {
-    action: "email_report_only", /* receiver: email the report only, no new score row */
-    submissionId: state.submissionId,
-    email: email,
-    "class": state.cls || "",
-    seat: state.seat || "",
-    score: state.score,
-    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
-    stageScores: state.stageScores,
-    reviewWords: missed.map(function(x){ return x.w; })
-  };
+  var payload = buildReportPayload(missed);
+  payload.action = "email_report_only"; /* receiver: email the report only, no new score row */
+  payload.submissionId = state.submissionId;
+  payload.email = email;
+  payload["class"] = state.cls || "";
+  payload.seat = state.seat || "";
   state.emailReportSending = true;
   updateEmailResendUI();
   sheetStatus("正在補寄退房報告到 " + email + "，並確認是否寄出… Emailing your check-out report to " + email + " and confirming it went out…");
@@ -1557,24 +1592,12 @@ function exportToSheet(){
     return;
   }
   var missed = uniqueMissed();
-  var payload = {
-    submissionId: state.submissionId, /* retries reuse this id; receiver deduplicates */
-    "class": state.cls || "",
-    seat: state.seat || "",
-    email: email, /* optional: "" = student chose not to receive an individual report */
-    score: state.score,
-    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
-    cleared: !!state.clearedAll,
-    mode: state.mode,
-    takenTotal: state.takenTotal,
-    answered: state.answered,
-    accuracy: state.answered ? Math.round(100 * state.correctTotal / state.answered) : null,
-    stageScores: state.stageScores, /* [{stage,name,en,score,taken,answered,passed}] for Top-10 VIP per stage */
-    reviewCount: missed.length,
-    reviewWords: missed.map(function(x){ return x.w; }),
-    code: "", /* kept empty for sheet compatibility; no backup code anymore */
-    timestamp: new Date().toISOString()
-  };
+  var payload = buildReportPayload(missed);
+  payload.submissionId = state.submissionId; /* retries reuse this id; receiver deduplicates */
+  payload["class"] = state.cls || "";
+  payload.seat = state.seat || "";
+  payload.email = email; /* optional: "" = student chose not to receive an individual report */
+  payload.code = ""; /* kept empty for sheet compatibility; no backup code anymore */
   state.sheetSending = true;
   btn.disabled = true;
   btn.innerHTML = "送出中…<small>SENDING</small>";
@@ -1621,6 +1644,7 @@ $("input-email").addEventListener("input", updateEmailResendUI);
 function finishRun(cleared){
   hideOverlay();
   state.finished = true; state.clearedAll = cleared || state.clearedAll;
+  state.finishedAt = new Date().toISOString(); /* report timestamp: check-out time, reused on resends */
   if(state.mode === "challenge"){
     var best = store.get("l6-karuta-best", null);
     if(best===null || state.score > best) store.set("l6-karuta-best", state.score);

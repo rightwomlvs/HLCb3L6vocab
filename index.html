@@ -1,0 +1,1902 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>L6 單字闖關挑戰 Vocabulary Karuta Challenge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<!-- Bpmf Huninn (注音粉圓體, justfont open source, via Google Fonts) for Chinese characters;
+     Nunito for clear English; Noto Sans TC + system fonts as fallback if the webfont fails. -->
+<link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Marcellus&family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0d2b33; --bg2:#123a44; --panel:#143f4a; --panel2:#0f333d;
+    --ink:#f7f1e3; --ink-dim:#c9d6d2; --muted:#9fb8b2;
+    --gold:#d9a441; --gold-2:#f0c66d; --gold-ink:#3a2a08;
+    --card:#fdf8ec; --card-ink:#17323b; --card-dim:#6b7a72;
+    --teal:#2a9d8f; --red:#e4572e; --red-soft:#ff8a66;
+    --line:rgba(217,164,65,.45); --line-soft:rgba(247,241,227,.16);
+    --shadow:0 18px 44px rgba(0,0,0,.38);
+    --radius:18px;
+    /* Chinese: Bpmf Huninn first; English: Nunito (no CJK glyphs, so Chinese falls through to Bpmf Huninn).
+       If the webfont cannot load, Noto Sans TC / system fonts take over without breaking layout. */
+    --font-main:"Nunito","Bpmf Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#e9e2d0; --bg2:#f4eedd; --panel:#fffaf0; --panel2:#f7efdb;
+      --ink:#17323b; --ink-dim:#3d545c; --muted:#6b7a72;
+      --gold:#b9822a; --gold-2:#d9a441; --gold-ink:#fffaf0;
+      --card:#ffffff; --card-ink:#17323b; --card-dim:#7a877e;
+      --line:rgba(185,130,42,.55); --line-soft:rgba(23,50,59,.14);
+      --shadow:0 18px 40px rgba(90,70,30,.18);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; color:var(--ink);
+    font-family:var(--font-main);
+    background:
+      radial-gradient(1100px 520px at 50% -140px, rgba(217,164,65,.22), transparent 62%),
+      repeating-linear-gradient(90deg, transparent 0 118px, rgba(127,160,150,.05) 118px 119px),
+      linear-gradient(180deg,var(--bg2),var(--bg) 340px);
+    min-height:100dvh;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,select{font:inherit}
+  button{cursor:pointer}
+  button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
+  .app{max-width:1180px;margin:0 auto;padding:14px 16px 34px}
+  /* ---------- Bilingual helpers (Chinese first, English after / below) ---------- */
+  .en-line{display:block;margin-top:6px;font-size:.86em;line-height:1.55;color:var(--muted);font-weight:600}
+  .hero p.lead .en-line{font-size:16px;color:var(--muted)}
+  .rules b small{display:block;font-size:13px;letter-spacing:.05em;color:var(--gold-2);margin-top:2px;font-weight:800}
+  .rules span .en-line{font-size:13.5px;margin-top:5px}
+  .checkin .note .en-line,.vip-sub .en-line,.codebox p .en-line,.vip-explain .en-line,.review .sub .en-line{font-size:14.5px}
+  .sheet p .en-line{font-size:16px}
+  .feedback .en-line{font-size:.8em;color:var(--ink-dim)}
+  .notice .en-line,.allclear .en-line,.vip-empty .en-line{font-size:14.5px}
+  .floor small{display:block;font-size:9.5px;letter-spacing:.04em;text-transform:uppercase;opacity:.85;line-height:1.25;font-weight:800}
+  .vip-tab small{font-size:11.5px;letter-spacing:.04em;opacity:.82;margin-left:5px;text-transform:uppercase;font-weight:800}
+  .btn{line-height:1.3}
+  .btn small{line-height:1.45}
+  .stage-tag{white-space:normal;line-height:1.4;text-align:center}
+  .q-tag{line-height:1.4}
+  details.wordbank summary{flex-wrap:wrap;row-gap:2px}
+  .hud .brand{font-family:var(--font-main);font-weight:800}
+
+  /* ---------- HUD ---------- */
+  .hud{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 2px 14px}
+  .hud .brand{font-family:Marcellus,serif;letter-spacing:.22em;font-size:13px;color:var(--gold-2);white-space:nowrap}
+  .floors{display:flex;gap:6px;flex:1;justify-content:center;min-width:210px}
+  .floor{
+    flex:1;max-width:92px;text-align:center;padding:6px 2px 5px;border:1px solid var(--line-soft);
+    border-radius:10px 10px 4px 4px;font-size:12px;line-height:1.25;color:var(--muted);
+    background:color-mix(in srgb,var(--panel) 72%,transparent);
+  }
+  .floor b{display:block;font-family:Marcellus,serif;font-size:15px;letter-spacing:.08em;color:var(--ink-dim)}
+  .floor.current{border-color:var(--gold);color:var(--ink);box-shadow:inset 0 -3px 0 var(--gold)}
+  .floor.current b{color:var(--gold-2)}
+  .floor.cleared{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);border-color:var(--gold)}
+  .floor.cleared b{color:var(--gold-ink)}
+  .floor.failed{opacity:.45}
+  .hud-right{display:flex;align-items:center;gap:8px}
+  .scorebox{
+    border:1px solid var(--line);border-radius:12px;padding:5px 14px;text-align:center;
+    background:color-mix(in srgb,var(--panel) 80%,transparent);min-width:96px;
+  }
+  .scorebox small{display:block;font-size:11px;letter-spacing:.18em;color:var(--muted)}
+  .scorebox strong{font-size:24px;line-height:1.1;font-variant-numeric:tabular-nums}
+  .iconbtn{
+    width:44px;height:44px;border-radius:12px;border:1px solid var(--line-soft);
+    background:color-mix(in srgb,var(--panel) 80%,transparent);color:var(--ink);
+    display:grid;place-items:center;font-size:19px;
+  }
+
+  /* ---------- Screens ---------- */
+  .screen{display:none}
+  .screen.active{display:block;animation:fadein .35s ease}
+  @keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion: reduce){
+    .screen.active{animation:none}
+    *{transition:none !important;animation:none !important}
+  }
+
+  /* ---------- Start ---------- */
+  .hero{
+    border:1px solid var(--line);border-radius:26px;overflow:hidden;box-shadow:var(--shadow);
+    background:
+      radial-gradient(700px 300px at 85% -60px, rgba(217,164,65,.28), transparent 60%),
+      linear-gradient(160deg,var(--panel),var(--panel2));
+  }
+  .hero-grid{display:grid;grid-template-columns:1.25fr .95fr}
+  .hero-main{padding:34px 36px 30px}
+  .hero .lesson{letter-spacing:.3em;font-size:13px;color:var(--gold-2);font-weight:700}
+  .hero h1{
+    margin:10px 0 6px;font-family:var(--font-main);font-weight:900;
+    font-size:clamp(34px,5.6vw,54px);line-height:1.3;letter-spacing:0;
+  }
+  .hero h1 .en{display:block;font-family:Marcellus,serif;font-weight:400;font-size:clamp(15px,2.2vw,21px);letter-spacing:.2em;color:var(--gold-2);margin-top:10px;white-space:nowrap}
+  .hero p.lead{font-size:clamp(17px,2.4vw,20px);line-height:1.65;color:var(--ink-dim);margin:14px 0 20px;max-width:34em}
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 8px;padding:0;list-style:none}
+  .rules li{border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;background:color-mix(in srgb,var(--bg) 26%,transparent)}
+  .rules b{display:block;font-size:19px;margin-bottom:3px}
+  .rules span{font-size:14.5px;line-height:1.5;color:var(--ink-dim)}
+  .stagemap{margin-top:18px;border-top:1px dashed var(--line-soft);padding-top:16px}
+  .stagemap h2{font-size:15px;letter-spacing:.22em;color:var(--gold-2);margin:0 0 10px}
+  .stagemap ol{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,1fr);gap:7px 22px}
+  .stagemap li{font-size:16.5px;line-height:1.45;color:var(--ink-dim)}
+  .stagemap li b{color:var(--ink)}
+  .stagemap .no{
+    display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;
+    border:1px solid var(--gold);color:var(--gold-2);font-size:13px;font-weight:900;margin-right:8px;vertical-align:-5px;
+  }
+
+  .checkin{
+    padding:30px 30px 28px;border-left:1px solid var(--line-soft);
+    background:color-mix(in srgb,var(--bg) 34%,transparent);
+    display:flex;flex-direction:column;gap:14px;
+  }
+  .checkin h2{margin:0;font-family:var(--font-main);font-size:25px}
+  .checkin h2 small{display:block;font-family:Marcellus,serif;font-weight:400;font-size:13px;letter-spacing:.3em;color:var(--gold-2);margin-top:4px}
+  .field label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+  .field label span{color:var(--muted);font-weight:500;font-size:14px}
+  .field input{
+    width:100%;min-height:54px;border-radius:13px;border:1.5px solid var(--line-soft);
+    background:var(--card);color:var(--card-ink);padding:10px 16px;font-size:20px;font-weight:700;
+  }
+  .field input::placeholder{color:var(--card-dim);font-weight:600;font-size:15.5px}
+  .btn{
+    min-height:56px;border-radius:14px;border:1.5px solid var(--gold);
+    padding:12px 22px;font-size:20px;font-weight:900;letter-spacing:.04em;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);box-shadow:0 10px 24px rgba(0,0,0,.25)}
+  .btn-primary:hover{filter:brightness(1.06)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--gold)}
+  .btn small{display:block;font-size:13.5px;font-weight:700;letter-spacing:.14em;opacity:.75;margin-top:1px}
+  .checkin .note{font-size:14.5px;line-height:1.6;color:var(--muted);margin:0}
+  .record{
+    display:flex;gap:10px;flex-wrap:wrap;
+  }
+  .record div{
+    flex:1;min-width:118px;border:1px solid var(--line-soft);border-radius:13px;padding:9px 13px;text-align:center;
+  }
+  .record small{display:block;color:var(--muted);font-size:12.5px;letter-spacing:.12em}
+  .record strong{font-size:22px;font-variant-numeric:tabular-nums}
+  .notice{
+    display:none;border:1.5px solid var(--gold);border-radius:13px;padding:13px 16px;
+    font-size:16px;line-height:1.55;background:color-mix(in srgb,var(--gold) 14%,transparent);
+  }
+  .notice.show{display:block}
+  .notice .btn{min-height:46px;font-size:16.5px;margin-top:10px;padding:8px 16px}
+
+  details.wordbank{margin-top:18px;border:1px solid var(--line-soft);border-radius:18px;padding:6px 20px 14px;background:color-mix(in srgb,var(--panel) 66%,transparent)}
+  details.wordbank summary{min-height:48px;display:flex;align-items:center;font-size:18px;font-weight:900;cursor:pointer}
+  details.wordbank summary span{color:var(--muted);font-weight:500;font-size:14.5px;margin-left:10px}
+  .wordgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:8px;padding:6px 0 8px}
+  .wordgrid div{border:1px solid var(--line-soft);border-radius:11px;padding:8px 13px;font-size:16px;line-height:1.45}
+  .wordgrid b{font-size:17.5px}
+  .wordgrid i{color:var(--muted);font-style:normal;font-size:13.5px}
+  .wordgrid span{display:block;color:var(--ink-dim)}
+
+  /* ---------- Game ---------- */
+  .cluepanel{
+    position:relative;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    background:linear-gradient(165deg,var(--panel),var(--panel2));
+    padding:20px 26px 18px;margin-bottom:16px;
+  }
+  .clue-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .stage-tag{
+    font-weight:900;font-size:16px;letter-spacing:.06em;color:var(--gold-ink);
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));
+    padding:6px 15px;border-radius:999px;white-space:nowrap;
+  }
+  .q-tag{font-size:16px;color:var(--muted);font-weight:700;font-variant-numeric:tabular-nums}
+  .dots{display:flex;gap:6px;margin-left:auto}
+  .dot{width:17px;height:17px;border-radius:50%;border:2px solid var(--line);background:transparent}
+  .dot.taken{background:var(--gold);border-color:var(--gold)}
+  .dot.lost{background:var(--red);border-color:var(--red)}
+  .clue-kind{margin:14px 0 2px;font-size:15px;letter-spacing:.1em;color:var(--gold-2);font-weight:900}
+  .clue-text{
+    margin:0;font-size:clamp(26px,4.6vw,40px);line-height:1.35;font-weight:700;min-height:1.35em;
+    overflow-wrap:break-word;
+  }
+  .clue-text .blank{color:var(--gold-2);letter-spacing:.08em}
+  .clue-text .pending{opacity:.22}
+  .listen-row{display:none;align-items:center;gap:14px;flex-wrap:wrap;margin-top:6px}
+  .listen-row.show{display:flex}
+  .eq{display:flex;gap:4px;align-items:flex-end;height:34px}
+  .eq i{width:6px;border-radius:3px;background:var(--gold);height:10px}
+  .eq.playing i{animation:eq .7s ease-in-out infinite alternate}
+  .eq i:nth-child(2){animation-delay:.12s}.eq i:nth-child(3){animation-delay:.24s}
+  .eq i:nth-child(4){animation-delay:.06s}.eq i:nth-child(5){animation-delay:.3s}
+  @keyframes eq{from{height:8px}to{height:32px}}
+  .replay-btn{
+    min-height:52px;border-radius:13px;border:1.5px solid var(--gold);background:transparent;color:var(--ink);
+    font-size:18px;font-weight:900;padding:9px 20px;display:inline-flex;gap:9px;align-items:center;
+  }
+  .replay-btn svg{width:22px;height:22px;fill:var(--gold-2)}
+  .replay-btn.alt{border-color:var(--line-soft);font-size:16px;min-height:48px}
+  .rival{margin-top:16px}
+  .rival-head{display:flex;justify-content:space-between;align-items:baseline;font-size:15.5px;font-weight:700;color:var(--ink-dim)}
+  .rival-head .secs{font-size:23px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  .rival-head .secs small{font-size:13px;color:var(--muted);letter-spacing:.1em}
+  .track{height:16px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line-soft);overflow:hidden;margin-top:5px}
+  .fill{height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold-2));transition:width .06s linear}
+  .fill.danger{background:linear-gradient(90deg,var(--gold),var(--red))}
+  .feedback{
+    display:none;margin-top:15px;border-radius:14px;padding:13px 18px;font-size:clamp(17px,2.6vw,21px);line-height:1.55;font-weight:700;
+  }
+  .feedback.show{display:block;animation:fadein .25s ease}
+  .feedback.good{background:color-mix(in srgb,var(--teal) 26%,transparent);border:1.5px solid var(--teal)}
+  .feedback.bad{background:color-mix(in srgb,var(--red) 22%,transparent);border:1.5px solid var(--red)}
+  .feedback .pts{color:var(--gold-2);font-size:1.15em}
+  .feedback small{display:block;font-weight:500;color:var(--ink-dim);font-size:.82em;margin-top:2px}
+
+  .table{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .card{
+    position:relative;text-align:left;border:none;border-radius:16px 16px 12px 12px;
+    background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--gold) 12%));
+    color:var(--card-ink);padding:30px 16px 16px;min-height:138px;
+    box-shadow:0 12px 26px rgba(0,0,0,.28), inset 0 0 0 1px rgba(185,130,42,.35);
+    transition:transform .14s ease, opacity .25s ease, filter .25s ease;
+  }
+  .card::before{ /* door arch */
+    content:"";position:absolute;inset:9px 9px auto;height:14px;border-radius:999px 999px 0 0;
+    border:1.5px solid rgba(185,130,42,.4);border-bottom:none;pointer-events:none;
+  }
+  .card:hover:not(:disabled){transform:translateY(-4px)}
+  .card .num{
+    position:absolute;top:12px;left:13px;width:30px;height:30px;border-radius:50%;
+    display:grid;place-items:center;font-weight:900;font-size:15px;
+    border:1.5px solid rgba(185,130,42,.65);color:#8a5f16;background:rgba(217,164,65,.14);
+  }
+  .card .room{
+    position:absolute;top:17px;right:15px;font-family:Marcellus,serif;font-size:11.5px;
+    letter-spacing:.26em;color:var(--card-dim);
+  }
+  .card .word{display:block;font-size:clamp(21px,3vw,29px);font-weight:900;line-height:1.22;overflow-wrap:break-word}
+  .card .pos{display:block;margin-top:5px;font-size:14.5px;color:var(--card-dim);font-weight:700;letter-spacing:.04em}
+  .card .stamp{
+    position:absolute;right:12px;bottom:11px;font-size:14px;font-weight:900;letter-spacing:.1em;
+    padding:3px 11px;border-radius:999px;display:none;
+  }
+  .card.mine{outline:3px solid var(--gold);filter:saturate(1.05)}
+  .card.mine .stamp{display:block;background:var(--gold);color:var(--gold-ink)}
+  .card.rivals{opacity:.48;filter:grayscale(.75)}
+  .card.rivals .stamp{display:block;background:var(--red);color:#fff}
+  .card.crossed{opacity:.34;filter:grayscale(.9)}
+  .card.crossed .word{text-decoration:line-through}
+  .card.shake{animation:shake .4s ease}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  .card:disabled{cursor:default}
+  .keyhint{margin:14px 2px 0;color:var(--muted);font-size:14.5px;text-align:center}
+
+  /* ---------- Overlay ---------- */
+  .overlay{
+    position:fixed;inset:0;z-index:40;display:none;place-items:center;padding:18px;
+    background:rgba(6,22,27,.72);backdrop-filter:blur(3px);
+    padding-bottom:max(18px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .overlay.show{display:grid}
+  .sheet{
+    width:min(620px,100%);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);
+    background:linear-gradient(165deg,var(--panel),var(--panel2));padding:34px 36px 30px;text-align:center;
+    animation:fadein .3s ease;max-height:92dvh;overflow:auto;
+  }
+  .sheet .floorno{font-family:Marcellus,serif;letter-spacing:.4em;color:var(--gold-2);font-size:15px}
+  .sheet h2{margin:10px 0 4px;font-family:var(--font-main);font-size:clamp(30px,6vw,42px);line-height:1.2}
+  .sheet h2 small{display:block;font-family:Marcellus,serif;font-weight:400;font-size:15px;letter-spacing:.3em;color:var(--gold-2);margin-top:8px}
+  .sheet p{font-size:18.5px;line-height:1.65;color:var(--ink-dim);margin:14px auto;max-width:30em}
+  .sheet .bigstat{font-size:clamp(40px,9vw,60px);font-weight:900;line-height:1.1;margin:8px 0}
+  .sheet .bigstat small{font-size:20px;color:var(--muted);font-weight:700}
+  .sheet .btn{width:100%;margin-top:12px}
+  .sheet .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .sheet .btn-row .btn{margin-top:12px}
+
+  /* ---------- Result ---------- */
+  .result{
+    border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);
+    background:linear-gradient(165deg,var(--panel),var(--panel2));padding:34px 36px 30px;
+  }
+  .result h2{margin:0;font-family:var(--font-main);font-size:clamp(30px,5.4vw,44px);line-height:1.2}
+  .result h2 small{display:block;font-family:Marcellus,serif;font-weight:400;font-size:14px;letter-spacing:.32em;color:var(--gold-2);margin-top:8px}
+  .result .who{color:var(--ink-dim);font-size:17.5px;margin:12px 0 0}
+  .statgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin:22px 0}
+  .statgrid div{border:1px solid var(--line-soft);border-radius:15px;padding:14px 10px;text-align:center;background:color-mix(in srgb,var(--bg) 26%,transparent)}
+  .statgrid small{display:block;color:var(--muted);font-size:13px;letter-spacing:.14em;margin-bottom:4px}
+  .statgrid strong{font-size:clamp(25px,4.4vw,36px);font-variant-numeric:tabular-nums;line-height:1.1}
+  .codebox{
+    border:1.5px dashed var(--gold);border-radius:17px;padding:18px 20px;margin:6px 0 22px;
+    background:color-mix(in srgb,var(--gold) 10%,transparent);
+  }
+  .codebox h3{margin:0 0 4px;font-size:19px}
+  .codebox p{margin:0 0 12px;color:var(--ink-dim);font-size:15.5px;line-height:1.6}
+  .review h3{font-size:22px;margin:4px 0 6px}
+  .review .sub{color:var(--muted);font-size:15.5px;margin:0 0 13px;line-height:1.6}
+  .reviewlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:11px;padding:0;margin:0 0 24px;list-style:none}
+  .reviewlist li{border:1px solid var(--line-soft);border-left:5px solid var(--red);border-radius:13px;padding:13px 16px;background:color-mix(in srgb,var(--bg) 24%,transparent)}
+  .reviewlist b{font-size:20px}
+  .reviewlist i{color:var(--muted);font-style:normal;font-size:14px;margin-left:7px}
+  .reviewlist span{display:block;color:var(--ink-dim);font-size:15.5px;line-height:1.55;margin-top:3px}
+  .reviewlist .ex{color:var(--gold-2);font-weight:700}
+  .allclear{
+    border:1.5px solid var(--teal);border-radius:15px;padding:17px 20px;font-size:18.5px;font-weight:700;
+    background:color-mix(in srgb,var(--teal) 16%,transparent);margin-bottom:24px;line-height:1.6;
+  }
+  .result-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+  .toast{
+    position:fixed;left:50%;bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,16px);z-index:60;opacity:0;pointer-events:none;
+    background:var(--card);color:var(--card-ink);font-weight:900;font-size:16.5px;
+    padding:13px 22px;border-radius:999px;box-shadow:var(--shadow);transition:.25s ease;max-width:92vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden}
+  .confetti i{position:absolute;top:-14px;width:10px;height:16px;border-radius:2px;animation:fall linear forwards}
+  @keyframes fall{to{transform:translateY(108dvh) rotate(680deg)}}
+
+  /* ---------- Check-out report / VIP / email ---------- */
+  .reportbox h3 .en{font-family:Marcellus,serif;font-weight:400;font-size:13px;letter-spacing:.24em;color:var(--gold-2);margin-left:9px}
+  .stage-report{margin:14px 0 18px;display:grid;gap:8px}
+  .stage-report .sr-head,.stage-row{
+    display:grid;grid-template-columns:1.5fr .75fr .75fr 1.35fr;gap:12px;align-items:center;
+  }
+  .stage-report .sr-head{font-size:12.5px;letter-spacing:.14em;color:var(--muted);font-weight:900;padding:0 14px}
+  .stage-row{
+    border:1px solid var(--line-soft);border-radius:13px;padding:11px 14px;
+    background:color-mix(in srgb,var(--bg) 24%,transparent);font-size:16px;
+  }
+  .stage-row .sr-name{font-weight:900;line-height:1.35}
+  .stage-row .sr-name small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+  .stage-row .sr-num{font-variant-numeric:tabular-nums;font-weight:900;font-size:19px}
+  .stage-row .sr-num small{display:block;color:var(--muted);font-weight:500;font-size:12.5px}
+  .vip-cell{display:grid;gap:5px}
+  .vip-badge{
+    justify-self:start;border-radius:999px;padding:3px 12px;font-size:13.5px;font-weight:900;letter-spacing:.03em;white-space:normal;line-height:1.4;text-align:left;
+    border:1.5px solid var(--line-soft);color:var(--muted);
+  }
+  .vip-badge.vip{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);border-color:var(--gold)}
+  .vip-badge.near{border-color:var(--gold);color:var(--gold-2)}
+  .vip-track{height:9px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);border:1px solid var(--line-soft);overflow:hidden}
+  .vip-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--gold-2))}
+  .vip-note{font-size:13px;color:var(--muted);line-height:1.5}
+  .vip-explain{font-size:14.5px;line-height:1.65;color:var(--ink-dim);margin:2px 2px 0}
+  .email-field{margin:4px 0 14px}
+  .email-field input{font-size:17.5px;font-weight:500}
+  .report-actions{display:grid;grid-template-columns:1fr;gap:11px}
+  .report-actions .btn{width:100%}
+  .report-actions .btn:disabled{opacity:.62;cursor:default}
+  .email-resend{display:none;margin-top:11px}
+  .email-resend.show{display:block}
+  .email-resend .btn{width:100%}
+  .email-resend .btn:disabled{opacity:.55;cursor:default}
+  .email-resend-hint{margin:9px 2px 0;font-size:14.5px;line-height:1.6;color:var(--ink-dim);font-weight:700}
+  .email-resend-hint .en-line{font-size:13.5px}
+  .send-warning{margin:12px 2px 0;border:1.5px solid var(--red);border-radius:13px;padding:11px 15px;font-size:15.5px;line-height:1.6;font-weight:800;background:color-mix(in srgb,var(--red) 12%,transparent)}
+  .send-warning .en-line{color:var(--ink-dim);font-size:14.5px}
+  .sheet-status{margin:11px 2px 0;font-size:15.5px;line-height:1.6;color:var(--ink-dim);font-weight:700}
+  .sheet-status.ok{color:var(--teal)}
+  .sheet-status.err{color:var(--red-soft)}
+  /* ---------- VIP honor wall ---------- */
+  .vipwall{
+    margin-top:18px;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);
+    background:
+      radial-gradient(560px 220px at 90% -70px, rgba(217,164,65,.26), transparent 62%),
+      linear-gradient(165deg,var(--panel),var(--panel2));
+    padding:24px 26px 22px;
+  }
+  .result .vipwall{margin:0 0 24px;box-shadow:none}
+  .vip-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+  .vip-head h2,.vip-head h3{margin:0;font-family:var(--font-main);font-size:clamp(24px,4vw,32px);line-height:1.2}
+  .vip-head h2 small,.vip-head h3 small{display:block;font-family:Marcellus,serif;font-weight:400;font-size:12.5px;letter-spacing:.3em;color:var(--gold-2);margin-top:5px}
+  .vip-head .star{color:var(--gold-2)}
+  .vip-refresh{
+    margin-left:auto;min-height:44px;border-radius:11px;border:1.5px solid var(--line);
+    background:transparent;color:var(--ink);font-size:15px;font-weight:900;padding:8px 16px;
+  }
+  .vip-refresh:hover{border-color:var(--gold)}
+  .vip-refresh:disabled{opacity:.55;cursor:default}
+  .vip-sub{margin:10px 0 0;font-size:16px;line-height:1.6;color:var(--ink-dim)}
+  .vip-sub b{color:var(--gold-2)}
+  .vip-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+  .vip-tab{
+    min-height:44px;border-radius:999px;border:1.5px solid var(--line-soft);
+    background:color-mix(in srgb,var(--bg) 30%,transparent);color:var(--ink-dim);
+    font-size:15px;font-weight:900;padding:8px 16px;
+  }
+  .vip-tab[aria-selected="true"]{
+    background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);border-color:var(--gold);
+  }
+  .vip-list{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+  .vip-row{
+    display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:13px;
+    border:1px solid var(--line-soft);border-radius:13px;padding:9px 16px 9px 10px;
+    background:color-mix(in srgb,var(--bg) 24%,transparent);font-size:17px;
+  }
+  .vip-row .rank{
+    width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+    font-weight:900;font-size:17px;border:1.5px solid var(--line-soft);color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .vip-row.r1{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
+  .vip-row.r1 .rank{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);border-color:var(--gold);font-size:19px}
+  .vip-row.r2 .rank{background:color-mix(in srgb,#c7d2d8 55%,transparent);color:var(--ink);border-color:#aebfc6}
+  .vip-row.r3 .rank{background:color-mix(in srgb,#cd8a52 45%,transparent);color:var(--ink);border-color:#b97a45}
+  .vip-row .who{font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+  .vip-row .who small{display:block;color:var(--muted);font-weight:500;font-size:13px}
+  .vip-row .pts{font-weight:900;font-size:21px;font-variant-numeric:tabular-nums;text-align:right}
+  .vip-row .pts small{display:block;color:var(--muted);font-weight:500;font-size:12px;letter-spacing:.1em}
+  .vip-row.me{outline:2.5px solid var(--gold);outline-offset:-1px}
+  .me-badge{
+    display:inline-block;vertical-align:2px;margin-left:8px;border-radius:999px;padding:1px 10px;
+    background:var(--gold);color:var(--gold-ink);font-size:12.5px;font-weight:900;letter-spacing:.08em;
+  }
+  .vip-empty{
+    border:1.5px dashed var(--line);border-radius:14px;padding:20px 18px;text-align:center;
+    font-size:17px;line-height:1.65;color:var(--ink-dim);
+    background:color-mix(in srgb,var(--gold) 8%,transparent);
+  }
+  .vip-empty b{color:var(--gold-2);font-size:19px}
+  .vip-skel{display:grid;gap:7px}
+  .vip-skel i{display:block;height:58px;border-radius:13px;border:1px solid var(--line-soft);
+    background:linear-gradient(100deg,color-mix(in srgb,var(--bg) 30%,transparent) 40%,color-mix(in srgb,var(--gold) 14%,transparent) 50%,color-mix(in srgb,var(--bg) 30%,transparent) 60%);
+    background-size:220% 100%;animation:vipshine 1.3s linear infinite}
+  @keyframes vipshine{from{background-position:120% 0}to{background-position:-120% 0}}
+  @media (max-width:640px){
+    .vipwall{padding:20px 16px 18px}
+    .vip-row{grid-template-columns:40px 1fr auto;gap:10px;padding:8px 12px 8px 8px;font-size:16px}
+    .vip-row .rank{width:34px;height:34px}
+    .vip-row .pts{font-size:19px}
+    .vip-tab{font-size:14px;padding:7px 13px}
+    .vip-refresh{margin-left:0}
+  }
+  @media (max-width:640px){
+    .stage-report .sr-head{display:none}
+    .stage-row{grid-template-columns:1fr auto;gap:7px 14px}
+    .stage-row .vip-cell{grid-column:1 / -1}
+    .report-actions{grid-template-columns:1fr}
+  }
+
+  @media (max-width:860px){
+    .hero-grid{grid-template-columns:1fr}
+    .checkin{border-left:none;border-top:1px solid var(--line-soft)}
+    .hero-main{padding:28px 24px 24px}
+    .checkin{padding:24px}
+    .result{padding:26px 20px 24px}
+    .statgrid{grid-template-columns:repeat(2,1fr)}
+    .result-actions{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .app{padding:10px 12px 28px}
+    .floors{display:none}
+    .hero p.lead{font-size:16.5px;margin:10px 0 14px}
+    .hero h1 .en{font-size:13px;letter-spacing:.16em}
+    .rules{grid-template-columns:1fr;gap:8px}
+    .rules li{padding:9px 10px}
+    .rules b{font-size:17px}
+    .rules span{font-size:14.5px;line-height:1.5}
+    .stagemap ol{grid-template-columns:1fr}
+    .cluepanel{padding:16px 17px 15px;border-radius:18px;margin-bottom:12px}
+    .table{grid-template-columns:repeat(2,1fr);gap:10px}
+    .card{min-height:104px;padding:28px 13px 13px;border-radius:14px}
+    .card .word{font-size:21px}
+    .card .room{display:none}
+    .keyhint{display:none}
+    .sheet{padding:28px 22px 24px}
+    .sheet .btn-row{grid-template-columns:1fr}
+    .scorebox{min-width:82px}
+    .hud .brand{letter-spacing:.14em}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HUD -->
+  <header class="hud">
+    <div class="brand">飯店 HOTEL&nbsp;L6</div>
+    <nav class="floors" id="floors" aria-label="關卡進度 Stage progress"></nav>
+    <div class="hud-right">
+      <div class="scorebox"><small>分數 SCORE</small><strong id="hud-score">0</strong></div>
+      <button class="iconbtn" id="sound-toggle" type="button" aria-label="音效開關 Sound on/off" title="音效 Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- ============ START ============ -->
+  <section class="screen active" id="screen-start">
+    <div class="hero">
+      <div class="hero-grid">
+        <div class="hero-main">
+          <div class="lesson">翰林 Hanlin III · LESSON 6 · GETTING PAID TO STAY AT HOTELS</div>
+          <h1 id="game-title">L6 單字闖關挑戰<span class="en">VOCABULARY KARUTA CHALLENGE</span></h1>
+          <p class="lead">飯店大廳的桌面上攤著 8 張房卡，線索會逐字出現——搶在對手之前，拍下正確的那一張！六個樓層、六種線索，21 個本課單字與片語全在裡面。<span class="en-line">Eight room cards are spread on the lobby table and the clue appears word by word — grab the right card before your rival does! Six floors, six kinds of clues, and all 21 words and phrases from this lesson.</span></p>
+          <ul class="rules">
+            <li><b>10 秒搶牌<small>GRAB IN 10 SECONDS</small></b><span>對手進度條跑滿前選卡；越快答對，分數越高（100–200 分）。<span class="en-line">Pick a card before the rival bar fills. The faster you answer, the more points you get (100–200).</span></span></li>
+            <li><b>每關 6 題<small>6 QUESTIONS PER FLOOR</small></b><span>桌面 8 張卡：6 張目標＋2 張干擾。答錯或逾時，該牌歸對手。<span class="en-line">8 cards on the table: 6 targets + 2 decoys. Answer wrong or run out of time, and the rival takes the card.</span></span></li>
+            <li><b>搶到 3 張晉級<small>GRAB 3 TO LEVEL UP</small></b><span>每關至少取得 3 張才能上樓；不到 3 張，本場結束結算。<span class="en-line">Get at least 3 cards on each floor to go up. Fewer than 3 ends the run at check-out.</span></span></li>
+          </ul>
+          <div class="stagemap">
+            <h2>六個樓層 · SIX FLOORS</h2>
+            <ol id="stage-list"></ol>
+          </div>
+        </div>
+
+        <form class="checkin" id="checkin-form">
+          <h2>櫃檯登記<small>CHECK-IN</small></h2>
+          <div class="field">
+            <label for="input-class">班級 <span>Class（例 e.g.：應英二甲）</span></label>
+            <input id="input-class" type="text" maxlength="12" autocomplete="off" placeholder="可留空＝練習模式 · Blank = practice" />
+          </div>
+          <div class="field">
+            <label for="input-seat">座號 <span>Seat No.（例 e.g.：12）</span></label>
+            <input id="input-seat" type="text" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="可留空＝練習模式 · Blank = practice" />
+          </div>
+          <button class="btn btn-primary" type="submit">開始闖關<small>START THE CHALLENGE</small></button>
+          <button class="btn btn-ghost" type="button" id="btn-training">錯題特訓<small>REVIEW DRILL · 只練答錯過的字 WORDS YOU MISSED ONLY</small></button>
+          <div class="notice" id="training-notice" role="status"></div>
+          <div class="record">
+            <div><small>本機最佳 BEST</small><strong id="record-best">—</strong></div>
+            <div><small>待複習字數 TO REVIEW</small><strong id="record-wrong">0</strong></div>
+          </div>
+          <p class="note">結算時會產生「試住員退房報告」，直接在畫面上看，不會下載檔案到這台裝置；成績一鍵送到老師的試算表，想收到個別報告還可以自選填 email。不填班級座號就是練習模式，一樣可以玩完整場。最佳成績與錯題只存在這台裝置的瀏覽器裡。<span class="en-line">At check-out you get a Hotel Tester Check-out Report right on screen — no file is downloaded to this device. Send your result to your teacher’s sheet in one tap, and add an email only if you want an individual report. No class/seat = Practice Mode — you can still play the full game. Your best score and missed words stay in this device’s browser.</span></p>
+        </form>
+      </div>
+    </div>
+
+    <section class="vipwall" id="vip-home" aria-label="VIP 榮譽牆，各關前十名 VIP Wall, Top 10 on each floor">
+      <div class="vip-head">
+        <h2><span class="star">★</span> VIP 榮譽牆<small>TOP 10 VIP · HALL OF FAME</small></h2>
+        <button class="vip-refresh" type="button" data-vip-refresh>重新整理榜單 Refresh</button>
+      </div>
+      <p class="vip-sub">各關前十名就掛在這面牆上。看看誰領先、差幾分追上——<b>下一個上牆的人，說不定就是你。</b><span class="en-line">The Top 10 on every floor hang on this wall. See who’s leading and how many points you need to catch up — the next name on the wall could be yours.</span></p>
+      <div class="vip-tabs" role="tablist" aria-label="選擇榜單 Choose a board"></div>
+      <div class="vip-body" aria-live="polite"></div>
+    </section>
+
+    <details class="wordbank">
+      <summary>本課單字表 Word List · 21 字 words<span>先看一遍再闖關，或老師投影複習用 · Preview before you play, or project it for review</span></summary>
+      <div class="wordgrid" id="wordgrid"></div>
+    </details>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section class="screen" id="screen-game">
+    <div class="cluepanel">
+      <div class="clue-top">
+        <span class="stage-tag" id="stage-tag">第 1 關 · 釋義配對 Floor 1 · Definition</span>
+        <span class="q-tag" id="q-tag">第 1 / 6 題 · Q1/6</span>
+        <div class="dots" id="dots" aria-label="本關取得進度 Cards grabbed on this floor"></div>
+      </div>
+      <p class="clue-kind" id="clue-kind">線索 CLUE</p>
+      <p class="clue-text" id="clue-text" aria-live="polite"></p>
+      <div class="listen-row" id="listen-row">
+        <div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <button class="replay-btn" id="btn-replay" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+          重播 Replay
+        </button>
+        <button class="replay-btn alt" id="btn-replay-slow" type="button">慢速 Slow</button>
+        <button class="replay-btn alt" id="btn-show-text" type="button">聽不到？看文字線索 Show text clue</button>
+      </div>
+      <div class="rival">
+        <div class="rival-head">
+          <span>對手搶牌進度 Rival</span>
+          <span class="secs"><span id="secs">10.0</span> <small>秒 SEC</small></span>
+        </div>
+        <div class="track"><div class="fill" id="rival-fill"></div></div>
+      </div>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+
+    <div class="table" id="table" role="group" aria-label="桌面房卡 Cards on the table"></div>
+    <p class="keyhint">投影／鍵盤操作：按數字鍵 1–8 搶牌　·　Press 1–8 to grab a card</p>
+  </section>
+
+  <!-- ============ RESULT ============ -->
+  <section class="screen" id="screen-result">
+    <div class="result">
+      <h2 id="result-title">結算<small>CHECK-OUT</small></h2>
+      <p class="who" id="result-who"></p>
+      <div class="statgrid">
+        <div><small>總分 TOTAL</small><strong id="stat-score">0</strong></div>
+        <div><small>到達樓層 FLOOR</small><strong id="stat-stage">—</strong></div>
+        <div><small>搶到的牌 CARDS</small><strong id="stat-cards">0</strong></div>
+        <div><small>答對率 ACCURACY</small><strong id="stat-acc">—</strong></div>
+      </div>
+
+      <div class="codebox reportbox">
+        <h3>試住員退房報告<span class="en">HOTEL TESTER CHECK-OUT REPORT</span></h3>
+        <p>退房前看你的報告：每層樓的搶牌數與分數、VIP 門檻進度都在下面，直接在畫面上看，不會下載到這台裝置。想留存複習，就填 email 收報告，再對照下方待複習清單練。<span class="en-line">See your report before check-out: cards grabbed and score on every floor, plus your VIP-line progress, are below, right on screen — nothing is downloaded to this device. To keep it for review, add your email to receive the report, then practice with the list underneath.</span></p>
+        <div class="stage-report" id="stage-report"></div>
+        <p class="vip-explain">每層樓 <b>900 分</b>是 VIP 線（VIP line）：達到就拿到該層 VIP 徽章。全班各關前十名 VIP 就掛在下面「VIP 榮譽牆」，送出成績後重新整理榜單，看看你有沒有上牆！<span class="en-line">900 points on a floor is the VIP line: reach it to earn that floor’s VIP badge. The class Top 10 VIP for each floor hang on the VIP wall below — after sending your score, refresh the board and see if you’re on the wall!</span></p>
+
+        <div class="field email-field">
+          <label for="input-email">電子信箱 Email <span>選填 Optional — 想收到個別退房報告再填，不填就不寄 · Fill it in only if you want your individual report emailed to you</span></label>
+          <input id="input-email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder="例 e.g. student@example.com（可留空 optional）" />
+        </div>
+
+        <div class="report-actions">
+          <button class="btn btn-primary" id="btn-export-sheet" type="button">送出到老師試算表（有填 email 同時寄報告）<small>SEND TO TEACHER'S SHEET · EMAILS YOUR REPORT IF FILLED IN</small></button>
+        </div>
+        <div class="email-resend" id="email-resend">
+          <button class="btn btn-ghost" id="btn-email-report" type="button" disabled>補寄退房報告<small>EMAIL MY REPORT · SCORE NOT SENT AGAIN</small></button>
+          <p class="email-resend-hint" id="email-resend-hint"></p>
+        </div>
+        <p class="send-warning">⚠ 報告只在畫面上看，不會下載到這台裝置。按送出前請先確認班級、座號與 email 正確（email 可留空，不填就不寄個別報告；想留存報告請填 email）。送出後請等畫面顯示「已確認送達」再離開；若顯示無法確認或失敗，再按「重新送出」。送出後才想起要填 email、或發現 email 打錯，也可以在上方補填／更正，再按「補寄退房報告」——只寄報告，不會重複送成績。<span class="en-line">Your report stays on screen and is not downloaded to this device. Before sending, please check your class, seat number and email (email is optional; leave it blank and no individual report is emailed — fill it in if you want to keep the report). After sending, wait for “Confirmed delivered” before leaving; if it says unconfirmed or failed, tap Send again. Forgot the email, or typed it wrong? After sending, fill in or fix the email above and tap “Email my report” — it only emails the report and does not send your score again.</span></p>
+        <p class="sheet-status" id="sheet-status" role="status" aria-live="polite"></p>
+      </div>
+
+      <section class="vipwall" id="vip-result" aria-label="VIP 榮譽牆，各關前十名 VIP Wall, Top 10 on each floor">
+        <div class="vip-head">
+          <h3><span class="star">★</span> VIP 榮譽牆<small>TOP 10 VIP · HALL OF FAME</small></h3>
+          <button class="vip-refresh" type="button" data-vip-refresh>重新整理榜單 Refresh</button>
+        </div>
+        <p class="vip-sub" id="vip-personal">看看各關前十名，你離上牆還差幾分？<span class="en-line">Check the Top 10 on each floor — how far are you from the wall?</span></p>
+        <div class="vip-tabs" role="tablist" aria-label="選擇榜單 Choose a board"></div>
+        <div class="vip-body" aria-live="polite"></div>
+      </section>
+
+      <div class="review">
+        <h3>待複習清單 Review List</h3>
+        <p class="sub">這一場被對手搶走的字都在這裡。先看中文與例句，再按「錯題特訓」只練這些字。<span class="en-line">Every word the rival took this run is here. Read the Chinese meaning and example first, then tap Review Drill to practice only these words.</span></p>
+        <div id="review-wrap"></div>
+      </div>
+
+      <div class="result-actions">
+        <button class="btn btn-primary" id="btn-again" type="button">再比一場<small>PLAY AGAIN</small></button>
+        <button class="btn btn-ghost" id="btn-result-training" type="button">錯題特訓<small>REVIEW DRILL</small></button>
+        <button class="btn btn-ghost" id="btn-home" type="button">回到櫃檯<small>BACK TO LOBBY</small></button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<!-- Stage overlay -->
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-title">
+  <div class="sheet">
+    <div class="floorno" id="overlay-floor">第 1 樓 · FLOOR 1</div>
+    <h2 id="overlay-title">釋義配對<small>DEFINITION MATCH</small></h2>
+    <div class="bigstat" id="overlay-stat" style="display:none"></div>
+    <p id="overlay-desc"></p>
+    <div id="overlay-actions"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ================= Data: 翰林 III L6 · 21 words ================= */
+var WORDS = [
+ {id:"deadline", w:"deadline", zh:"截止日期", pos:"n.", def:"the last date or time by which something must be finished",
+  syn:"due date; the time limit for finishing work", ant:"no time limit at all — whenever you like",
+  col:"meet a ___ / miss a ___", sent:"Please hand in your report before the ___ on Friday.",
+  note:"meet a deadline 趕上截止日；miss a deadline 錯過截止日。"},
+ {id:"on-the-move", w:"on the move", zh:"在旅途中；四處奔波", pos:"phr.", def:"traveling from place to place, not staying in one place",
+  syn:"traveling around; always going from place to place", ant:"staying in one place; settled at home",
+  col:"busy travelers are always ___", sent:"As a hotel tester, she is always ___ and rarely stays home.",
+  note:"be always on the move 總是在移動／奔波。"},
+ {id:"downside", w:"downside", zh:"缺點；不利的一面", pos:"n.", def:"a disadvantage or the negative part of something",
+  syn:"drawback; disadvantage", ant:"advantage; upside; benefit",
+  col:"the ___ of this job is…", sent:"The ___ of night shifts is that you sleep during the day.",
+  note:"the downside of + 名詞：……的缺點。"},
+ {id:"explore", w:"explore", zh:"探索", pos:"v.", def:"to travel around a place or study something to learn more about it",
+  syn:"discover; investigate; look into", ant:"ignore it and learn nothing about it",
+  col:"___ a new city / ___ your options", sent:"On her day off, she likes to ___ a new city on foot.",
+  note:"explore your options 探索你的選擇（升學志願很常用）。"},
+ {id:"professional", w:"professional", zh:"職業的；專業的", pos:"adj.", def:"doing a job as your work, and showing skill and serious behavior at work",
+  syn:"expert; skilled and serious at work, not just a hobby", ant:"amateur; unprofessional",
+  col:"a ___ hotel tester / ___ advice", sent:"He is a ___ photographer; photography is his job, not his hobby.",
+  note:"professional 也可當名詞「專業人士」。"},
+ {id:"try-out", w:"try out", zh:"試用；試試看", pos:"phr. v.", def:"to use or test something to see if it works well or if you like it",
+  syn:"test it to see if it suits you", ant:"never test it; just guess",
+  col:"___ a new app / ___ the hotel gym", sent:"Guests can ___ the new spa before they pay for it.",
+  note:"try out + 東西；代名詞放中間：try it out。"},
+ {id:"attractive", w:"attractive", zh:"吸引人的", pos:"adj.", def:"pleasing to look at, or making people interested",
+  syn:"appealing; eye-catching; good-looking", ant:"unattractive; plain and unappealing",
+  col:"an ___ offer / an ___ lobby", sent:"The hotel made an ___ offer: two nights for the price of one.",
+  note:"不只形容人，offer / price / idea 都可以 attractive。"},
+ {id:"fit", w:"fit", zh:"健壯的；健康的", pos:"adj.", def:"healthy and strong because you exercise regularly",
+  syn:"healthy and in good shape", ant:"unfit; out of shape",
+  col:"keep ___ / stay ___", sent:"She runs every morning to keep ___.",
+  note:"keep fit 保持健康；fit 在此是形容詞，不是動詞「適合」。"},
+ {id:"consider", w:"consider", zh:"考慮", pos:"v.", def:"to think carefully about something before you decide",
+  syn:"think about carefully; take into account", ant:"ignore it; decide without thinking",
+  col:"___ your options / ___ applying", sent:"Please ___ all your options before you choose a department.",
+  note:"consider + V-ing：consider applying（不要寫 consider to apply）。"},
+ {id:"comment", w:"comment", zh:"評論；意見", pos:"n. / v.", def:"something you say or write to give your opinion about something",
+  syn:"a remark; a spoken or written opinion", ant:"silence; saying nothing about it",
+  col:"make a ___ / leave a ___", sent:"Please leave a ___ below the video and tell us your opinion.",
+  note:"make a comment 發表評論；leave a comment 留言。"},
+ {id:"effort", w:"effort", zh:"心力；努力", pos:"n.", def:"the energy and hard work you put into doing something",
+  syn:"hard work; the energy you put in", ant:"laziness; giving up without trying",
+  col:"make an ___ / put ___ into it", sent:"Learning English takes time and ___ every day.",
+  note:"make an effort 付出努力；put effort into… 把心力放在……。"},
+ {id:"low-profile", w:"keep a low profile", zh:"保持低調", pos:"phr.", def:"to avoid attracting attention and stay unnoticed",
+  syn:"stay unnoticed; avoid attention", ant:"show off; attract everyone's attention",
+  col:"try to ___ so nobody recognizes you", sent:"The famous singer checked in quietly to ___.",
+  note:"keep a low profile：a 不要漏掉。"},
+ {id:"fantastic", w:"fantastic", zh:"極好的；極棒的", pos:"adj.", def:"extremely good; wonderful",
+  syn:"wonderful; excellent; amazing", ant:"terrible; awful",
+  col:"a ___ view / ___ news", sent:"From the top floor, we had a ___ view of the sea.",
+  note:"fantastic 比 good 強很多，口語很常用。"},
+ {id:"fancy", w:"fancy", zh:"奢華的；精緻的", pos:"adj.", def:"expensive and fashionable, decorated in a luxurious way",
+  syn:"luxurious; elegant and expensive", ant:"plain; simple and ordinary",
+  col:"a ___ hotel / a ___ restaurant", sent:"They stayed in a ___ hotel with a huge swimming pool.",
+  note:"fancy 在此是形容詞「奢華的」，不是動詞「想要」。"},
+ {id:"opinion", w:"opinion", zh:"意見；看法", pos:"n.", def:"what you think or believe about something",
+  syn:"your view; what you think or believe", ant:"a fact; something proven to be true",
+  col:"in my ___ / share your ___", sent:"In my ___, this is the best hotel in the city.",
+  note:"in my opinion 在我看來；opinion 不是 fact，寫作要分清。"},
+ {id:"cope-with", w:"cope with", zh:"應付；處理（困難）", pos:"phr. v.", def:"to deal successfully with a difficult situation",
+  syn:"deal with; handle a difficult situation", ant:"be overwhelmed by it; fail to handle it",
+  col:"___ stress / ___ pressure", sent:"Nurses must learn to ___ stress and long hours.",
+  note:"cope with + 壓力／問題；with 不要漏掉。"},
+ {id:"bear", w:"bear", zh:"忍耐；忍受", pos:"v.", def:"to accept or stand something unpleasant without complaining",
+  syn:"stand; tolerate; put up with", ant:"cannot stand it at all",
+  col:"I can't ___ this noise", sent:"I can't ___ the loud music from the next room.",
+  note:"bear 在此是動詞「忍受」（bear–bore–borne），不是名詞「熊」。"},
+ {id:"advantage", w:"advantage", zh:"好處；優勢", pos:"n.", def:"a good point or benefit that helps you",
+  syn:"benefit; good point; upside", ant:"downside; disadvantage",
+  col:"take ___ of… / the ___ of…", sent:"One ___ of this job is free travel around the world.",
+  note:"take advantage of 善用／利用；the advantage of… ……的好處。"},
+ {id:"requirement", w:"requirement", zh:"必要條件；要求", pos:"n.", def:"something that is needed or must be done",
+  syn:"something necessary; a must-have condition", ant:"something optional; not needed at all",
+  col:"a basic ___ for this job", sent:"A driver's license is a basic ___ for this delivery job.",
+  note:"meet the requirements 符合條件／要求。"},
+ {id:"go-into-detail", w:"go into detail", zh:"詳細說明", pos:"phr.", def:"to explain something fully, with all the small points",
+  syn:"explain fully; describe every small point", ant:"keep it brief; give only the main idea",
+  col:"please ___ about your plan", sent:"She didn't ___ about the problem; she only gave the main idea.",
+  note:"go into detail about + 主題。"},
+ {id:"challenging", w:"challenging", zh:"具有挑戰性的", pos:"adj.", def:"difficult in an interesting way that tests your ability",
+  syn:"demanding; difficult but interesting", ant:"easy; not difficult at all",
+  col:"a ___ job / a ___ task", sent:"Testing hotels sounds fun, but it is a ___ job with long hours.",
+  note:"challenging 是「難但有意思」，和 difficult 的感覺不同。"}
+];
+var BY_ID = {};
+WORDS.forEach(function(x){ BY_ID[x.id] = x; });
+
+var STAGES = [
+ {zh:"釋義配對", en:"DEFINITION MATCH", short:"Definition", desc:"中文或英文釋義逐字出現，搶下符合的那張房卡。先求穩，再求快！",
+  descEn:"A Chinese or English definition appears word by word — grab the matching room card. Steady first, then fast!", clueKind:"釋義線索 · DEFINITION"},
+ {zh:"語音快聽", en:"LISTEN & GRAB", short:"Listen", desc:"這一關沒有文字線索——用聽的！你會聽到英文釋義或單字本身，可以按重播，但對手的進度條不會停。",
+  descEn:"No text clue on this floor — listen! You will hear an English definition or the word itself. You can replay it, but the rival’s bar will not stop.", clueKind:"語音線索 · LISTEN"},
+ {zh:"同義快辨", en:"SYNONYM SPRINT", short:"Synonym", desc:"線索是近義詞或同義說法。想一想：哪個本課單字和它意思最接近？",
+  descEn:"The clue is a synonym or a phrase with a similar meaning. Which lesson word means almost the same?", clueKind:"近義線索 · SYNONYM"},
+ {zh:"反義／對比快辨", en:"OPPOSITE HUNT", short:"Opposite", desc:"線索是反義詞或對比概念——要搶的是和線索「相反」的那張卡，別搶到線索本身！",
+  descEn:"The clue is an opposite or contrasting idea — grab the card that means the OPPOSITE of the clue. Do not grab the clue itself!", clueKind:"反義／對比線索 · OPPOSITE"},
+ {zh:"搭配詞搶答", en:"COLLOCATION CLASH", short:"Collocation", desc:"線索是常見搭配詞，空格處就是答案。meet a deadline、make a comment 這種組合要整組記。",
+  descEn:"The clue is a common collocation and the blank is the answer. Learn chunks like meet a deadline and make a comment as a set.", clueKind:"搭配詞線索 · COLLOCATION"},
+ {zh:"句子完形", en:"SENTENCE FINALE", short:"Sentence", desc:"最後一層樓：讀完整句情境，選出最適合填入空格的單字。搶到 3 張就登頂！",
+  descEn:"Top floor: read the whole sentence and choose the word that fits the blank. Grab 3 cards to reach the top!", clueKind:"句子完形 · COMPLETE THE SENTENCE"}
+];
+var TRAINING_KINDS = [0,2,4,5,0,4]; /* clue types rotated in review drill */
+var QUESTION_MS = 10000, PER_STAGE = 6, TABLE_SIZE = 8, PASS = 3;
+/* Teacher's Apps Script web-app URL (deployed by the teacher): receives the
+   check-out result, including the optional student email and per-stage scores,
+   so the sheet can email individual reports and rank each stage's Top 10 VIP. */
+var APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxRHKh08WzCH4IITgkRoXu3UyjPDaD6TbRQ6SgqtLblKSovHUMjXL61uU6TWV4HYq7utg/exec";
+
+/* ================= Storage (this device only) ================= */
+var store = {
+  get:function(k,d){ try{ var v = localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } },
+  set:function(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+function wrongIds(){ var a = store.get("l6-karuta-wrong",[]); return Array.isArray(a)?a.filter(function(id){return BY_ID[id];}):[]; }
+function addWrong(id){ var a = wrongIds(); if(a.indexOf(id)<0){ a.push(id); store.set("l6-karuta-wrong",a); } }
+function clearWrong(id){ store.set("l6-karuta-wrong", wrongIds().filter(function(x){return x!==id;})); }
+
+/* ================= Helpers ================= */
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; } return a; }
+function sample(a,n){ return shuffle(a).slice(0,n); }
+function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+var toastTimer = null;
+function toast(msg){
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+}
+
+/* ================= Sound (tiny synth) ================= */
+var audioCtx = null, soundOn = true;
+function beep(freq, dur, type, delay, vol){
+  if(!soundOn) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state === "suspended") audioCtx.resume();
+    var t0 = audioCtx.currentTime + (delay||0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type||"sine"; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol||0.12, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }catch(e){}
+}
+function sndGood(){ beep(880,.16,"sine",0); beep(1318,.22,"sine",.09); }
+function sndBad(){ beep(196,.3,"triangle",0,.14); beep(147,.34,"triangle",.1,.12); }
+function sndClear(){ [659,784,988,1318].forEach(function(f,i){ beep(f,.24,"sine",i*.11); }); }
+$("sound-toggle").addEventListener("click", function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? "🔊" : "🔇";
+  if(soundOn) beep(880,.12,"sine",0);
+});
+
+/* ================= Speech ================= */
+var currentSpeech = "", currentSpeechLabel = "";
+function speak(text, rate){
+  currentSpeech = text;
+  if(!("speechSynthesis" in window)){ toast("這個瀏覽器不支援語音，請按「看文字線索」。This browser can’t play speech — tap “Show text clue”."); return; }
+  try{
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate || 0.95;
+    var voices = speechSynthesis.getVoices(), chosenVoice = null;
+    for(var i=0;i<voices.length;i++){
+      if(/^en[-_]US/i.test(voices[i].lang)){ chosenVoice = voices[i]; break; } /* American English first */
+      if(!chosenVoice && /^en[-_]/i.test(voices[i].lang)) chosenVoice = voices[i];
+    }
+    if(chosenVoice) u.voice = chosenVoice;
+    var eq = $("eq");
+    u.onstart = function(){ eq.classList.add("playing"); };
+    u.onend = u.onerror = function(){ eq.classList.remove("playing"); };
+    speechSynthesis.speak(u);
+  }catch(e){ toast("語音播放失敗，請按「看文字線索」。Speech failed — tap “Show text clue”."); }
+}
+function stopSpeak(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} $("eq").classList.remove("playing"); }
+if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ speechSynthesis.getVoices(); }; }
+$("btn-replay").addEventListener("click", function(){ if(currentSpeech) speak(currentSpeech, 0.95); });
+$("btn-replay-slow").addEventListener("click", function(){ if(currentSpeech) speak(currentSpeech, 0.68); });
+$("btn-show-text").addEventListener("click", function(){
+  if(state.current) revealClueText(state.current, true);
+});
+
+/* ================= Game state ================= */
+var state = {
+  mode:"challenge", /* challenge | training */
+  cls:"", seat:"", practice:true,
+  stage:0, score:0, q:0,
+  targets:[], table:[], current:null, clueStage:0,
+  takenStage:0, takenTotal:0, answered:0, correctTotal:0,
+  missed:[], /* word ids this run, in order, may repeat across stages */
+  locked:true, deadlineAt:0, raf:0, revealTimer:0, nextTimer:0,
+  finished:false, reachedStage:0, clearedAll:false,
+  sheetSending:false, sheetSent:false, sheetArmPractice:false,
+  sheetConfirmed:false, sheetUnverified:false, submissionId:"",
+  sheetSentEmail:"", emailReportSending:false, emailReportSentTo:[],
+  stageScores:[], stageStartScore:0
+};
+
+function clueFor(stageIdx, word, qIdx){
+  switch(stageIdx){
+    case 0:
+      if(qIdx % 2 === 0) return {kind:STAGES[0].clueKind + " · 中文 Chinese", text:"「" + word.zh + "」", speech:""};
+      return {kind:STAGES[0].clueKind + " · ENGLISH", text:word.def, speech:""};
+    case 1:
+      if(qIdx % 2 === 0) return {kind:STAGES[1].clueKind + " · 聽釋義 Definition", text:"", speech:word.def, listenLabel:"聽英文釋義，搶出那個字 Listen to the definition"};
+      return {kind:STAGES[1].clueKind + " · 聽單字 Word", text:"", speech:word.w + ". " + word.w + ".", listenLabel:"聽單字發音，搶出那張卡 Listen to the word"};
+    case 2: return {kind:STAGES[2].clueKind, text:word.syn, speech:""};
+    case 3: return {kind:STAGES[3].clueKind, text:word.ant + "  →  找相反的字 · find the opposite", speech:""};
+    case 4: return {kind:STAGES[4].clueKind, text:word.col, speech:""};
+    default: return {kind:STAGES[5].clueKind, text:word.sent, speech:""};
+  }
+}
+
+/* ================= Screens / HUD ================= */
+function showScreen(name){
+  ["start","game","result"].forEach(function(n){
+    $("screen-"+n).classList.toggle("active", n===name);
+  });
+  window.scrollTo(0,0);
+}
+function renderFloors(){
+  var wrap = $("floors"); wrap.innerHTML = "";
+  STAGES.forEach(function(s,i){
+    var d = document.createElement("div");
+    d.className = "floor";
+    if(state.mode === "training"){ d.classList.add(i===0 ? "current" : "failed"); }
+    else if(i < state.stage || (state.finished && state.clearedAll)) d.classList.add("cleared");
+    else if(i === state.stage && !state.finished) d.classList.add("current");
+    else if(state.finished && i === state.stage) d.classList.add("failed");
+    d.innerHTML = "<b>" + (i+1) + "F</b>" + esc(s.zh) + "<small>" + esc(s.short) + "</small>";
+    wrap.appendChild(d);
+  });
+  $("hud-score").textContent = state.score;
+}
+function renderRecords(){
+  var best = store.get("l6-karuta-best", null);
+  $("record-best").textContent = (best===null||best===undefined) ? "—" : best;
+  $("record-wrong").textContent = wrongIds().length;
+}
+function renderStartLists(){
+  $("stage-list").innerHTML = STAGES.map(function(s,i){
+    return "<li><span class='no'>" + (i+1) + "</span><b>" + esc(s.zh) + "</b> " + esc(s.en.toLowerCase()) + "</li>";
+  }).join("");
+  $("wordgrid").innerHTML = WORDS.map(function(x){
+    return "<div><b>" + esc(x.w) + "</b> <i>" + esc(x.pos) + "</i><span>" + esc(x.zh) + "</span></div>";
+  }).join("");
+}
+
+/* ================= Flow ================= */
+function resetRun(mode){
+  clearTimeout(state.nextTimer); cancelAnimationFrame(state.raf); stopSpeak();
+  state.mode = mode; state.stage = 0; state.score = 0; state.q = 0;
+  state.takenStage = 0; state.takenTotal = 0; state.answered = 0; state.correctTotal = 0;
+  state.missed = []; state.finished = false; state.reachedStage = 0; state.clearedAll = false;
+  state.stageScores = []; state.stageStartScore = 0;
+  var em = $("input-email"); if(em) em.value = ""; /* don't carry one student's email into the next run */
+  state.locked = true;
+}
+function startChallenge(){
+  resetRun("challenge");
+  state.cls = $("input-class").value.trim();
+  state.seat = $("input-seat").value.trim();
+  state.practice = !(state.cls || state.seat);
+  store.set("l6-karuta-player", {cls:state.cls, seat:state.seat});
+  showScreen("game");
+  stageIntro(0);
+}
+function startTraining(demo){
+  var pool = wrongIds().map(function(id){ return BY_ID[id]; });
+  if(pool.length === 0 && !demo){
+    var n = $("training-notice");
+    n.innerHTML = "目前這台裝置還沒有錯題紀錄。先玩一場闖關，答錯的字會自動收進錯題特訓。" +
+      "<span class='en-line'>No missed words saved on this device yet. Play one challenge run first — words you miss are collected into the Review Drill automatically.</span>" +
+      "<button class='btn btn-ghost' type='button' id='btn-training-demo'>用隨機 6 字示範特訓<small>TRY A DEMO DRILL · 6 RANDOM WORDS</small></button>";
+    n.classList.add("show");
+    $("btn-training-demo").addEventListener("click", function(){ startTraining(true); });
+    return;
+  }
+  $("training-notice").classList.remove("show");
+  resetRun("training");
+  state.cls = $("input-class").value.trim();
+  state.seat = $("input-seat").value.trim();
+  state.practice = !(state.cls || state.seat);
+  var targets = sample(pool, Math.min(PER_STAGE, pool.length));
+  if(targets.length < PER_STAGE){
+    var rest = WORDS.filter(function(x){ return targets.indexOf(x) < 0; });
+    targets = targets.concat(sample(rest, PER_STAGE - targets.length));
+  }
+  showScreen("game");
+  showOverlay({
+    floor:"特訓 · REVIEW DRILL", title:"錯題特訓", en:"REVIEW DRILL",
+    desc:"這一輪專練你答錯過的字（線索會輪流換成釋義、近義、搭配詞與句子完形）。答對的字會從待複習清單移除。搶到 3 張以上就算特訓完成！",
+    descEn:"This round drills only the words you missed (clues rotate: definition, synonym, collocation, sentence). Words you get right leave your review list. Grab 3 or more to complete the drill!",
+    actions:[{label:"開始特訓<small>START DRILL</small>", primary:true, fn:function(){ beginStage(targets); }}]
+  });
+  renderFloors();
+}
+function stageIntro(i){
+  state.stage = i; state.reachedStage = Math.max(state.reachedStage, i+1);
+  renderFloors();
+  showOverlay({
+    floor:"第 " + (i+1) + " 樓 · FLOOR " + (i+1) + " / 6", title:"第 " + (i+1) + " 關 · " + STAGES[i].zh, en:STAGES[i].en,
+    desc:STAGES[i].desc + "（本關 6 題，搶到 " + PASS + " 張晉級。）",
+    descEn:STAGES[i].descEn + " (6 questions — grab " + PASS + " cards to level up.)",
+    actions:[{label:"開始本關<small>START THIS FLOOR</small>", primary:true, fn:function(){ beginStage(sample(WORDS, PER_STAGE)); }}]
+  });
+}
+function beginStage(targets){
+  hideOverlay();
+  state.targets = shuffle(targets);
+  var rest = WORDS.filter(function(x){ return state.targets.indexOf(x) < 0; });
+  state.table = shuffle(state.targets.concat(sample(rest, TABLE_SIZE - PER_STAGE)));
+  state.q = 0; state.takenStage = 0; state.stageStartScore = state.score;
+  renderTable(); renderFloors();
+  nextQuestion();
+}
+function renderTable(){
+  var t = $("table"); t.innerHTML = "";
+  state.table.forEach(function(word, i){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "card"; b.dataset.id = word.id;
+    b.setAttribute("aria-label", "第 " + (i+1) + " 張卡 Card " + (i+1) + "：" + word.w);
+    b.innerHTML = "<span class='num'>" + (i+1) + "</span><span class='room'>房 ROOM " + (state.stage+1) + "0" + (i+1) + "</span>" +
+      "<span class='word'>" + esc(word.w) + "</span><span class='pos'>" + esc(word.pos) + "</span>" +
+      "<span class='stamp'></span>";
+    b.addEventListener("click", function(){ grab(word, b); });
+    t.appendChild(b);
+  });
+}
+function cardEl(id){ return $("table").querySelector("[data-id='" + id + "']"); }
+function renderDots(results){
+  var d = $("dots"); d.innerHTML = "";
+  for(var i=0;i<PER_STAGE;i++){
+    var s = document.createElement("span");
+    s.className = "dot" + (results[i] === true ? " taken" : results[i] === false ? " lost" : "");
+    d.appendChild(s);
+  }
+}
+var stageResults = [];
+
+function nextQuestion(){
+  if(state.q >= PER_STAGE){ stageEnd(); return; }
+  state.current = state.targets[state.q];
+  state.clueStage = state.mode === "training" ? TRAINING_KINDS[state.q % TRAINING_KINDS.length] : state.stage;
+  var clue = clueFor(state.clueStage, state.current, state.q);
+  state.currentClue = clue;
+  state.locked = false;
+
+  $("stage-tag").textContent = state.mode === "training" ? "錯題特訓 Review Drill"
+    : "第 " + (state.stage+1) + " 關 · " + STAGES[state.stage].zh + " · Floor " + (state.stage+1) + " · " + STAGES[state.stage].short;
+  $("q-tag").textContent = "第 " + (state.q+1) + " / " + PER_STAGE + " 題 · 已搶到 " + state.takenStage + " 張 · Q" + (state.q+1) + "/" + PER_STAGE + " · " + state.takenStage + " grabbed";
+  $("clue-kind").textContent = clue.kind;
+  $("feedback").className = "feedback"; $("feedback").innerHTML = "";
+  if(state.q === 0) stageResults = [];
+  renderDots(stageResults);
+
+  var isListen = state.clueStage === 1;
+  $("listen-row").classList.toggle("show", isListen);
+  if(isListen){
+    $("clue-text").textContent = clue.listenLabel;
+    currentSpeechLabel = clue.listenLabel;
+    setTimeout(function(){ if(!state.locked && state.current) speak(clue.speech, 0.95); }, 250);
+  }else{
+    revealClueText(state.current, false);
+  }
+  startTimer();
+}
+
+/* Progressive clue reveal, word by word (char by char for Chinese) */
+function tokenize(text){
+  if(/[\u4e00-\u9fff]/.test(text) && !/[A-Za-z]{3,}/.test(text.replace(/___/g,""))){
+    return text.split("");
+  }
+  return text.split(/(\s+)/).filter(function(x){ return x.length; });
+}
+function renderClueTokens(tokens, shown){
+  var html = "";
+  tokens.forEach(function(tok, i){
+    var cls = i < shown ? "" : "pending";
+    var body = esc(tok).replace(/___/g, "<span class='blank'>＿＿＿</span>");
+    html += cls ? "<span class='" + cls + "'>" + body + "</span>" : body;
+  });
+  $("clue-text").innerHTML = html;
+}
+function revealClueText(word, instant){
+  clearInterval(state.revealTimer);
+  var clue = state.currentClue;
+  var text = clue && clue.text ? clue.text : clueFor(0, word, 1).text;
+  var tokens = tokenize(text);
+  if(instant){ renderClueTokens(tokens, tokens.length); return; }
+  var shown = 0;
+  renderClueTokens(tokens, 0);
+  var step = Math.max(90, Math.min(420, 2800 / Math.max(tokens.length,1)));
+  state.revealTimer = setInterval(function(){
+    shown++;
+    renderClueTokens(tokens, shown);
+    if(shown >= tokens.length) clearInterval(state.revealTimer);
+  }, step);
+}
+
+/* ================= Timer / rival ================= */
+function startTimer(){
+  cancelAnimationFrame(state.raf);
+  state.deadlineAt = performance.now() + QUESTION_MS;
+  var fill = $("rival-fill"), secs = $("secs");
+  function tick(){
+    if(state.locked) return;
+    var remain = Math.max(0, state.deadlineAt - performance.now());
+    var pct = 100 * (1 - remain / QUESTION_MS);
+    fill.style.width = pct + "%";
+    fill.classList.toggle("danger", remain < 3000);
+    secs.textContent = (remain/1000).toFixed(1);
+    if(remain <= 0){ timeout(); return; }
+    state.raf = requestAnimationFrame(tick);
+  }
+  fill.style.width = "0%"; fill.classList.remove("danger"); secs.textContent = "10.0";
+  state.raf = requestAnimationFrame(tick);
+}
+function stopTimer(){ cancelAnimationFrame(state.raf); clearInterval(state.revealTimer); }
+
+function grab(word, el){
+  if(state.locked || !state.current) return;
+  if(el.disabled) return;
+  if(word.id === state.current.id){
+    var remain = Math.max(0, state.deadlineAt - performance.now());
+    var pts = 100 + Math.round(100 * remain / QUESTION_MS);
+    state.score += pts; state.takenStage++; state.takenTotal++; state.correctTotal++;
+    if(state.mode === "training") clearWrong(word.id);
+    el.classList.add("mine"); el.disabled = true;
+    el.querySelector(".stamp").textContent = "你搶到了 Yours!";
+    sndGood();
+    settle(true, pts);
+  }else{
+    el.classList.add("shake");
+    setTimeout(function(){ el.classList.remove("shake"); }, 450);
+    if(state.targets.indexOf(word) < 0){ /* distractor: cross it out */
+      el.classList.add("crossed"); el.disabled = true;
+    }
+    sndBad();
+    loseCurrent("答錯了！Wrong card!");
+  }
+}
+function timeout(){
+  if(state.locked) return;
+  sndBad();
+  loseCurrent("時間到！Time’s up!");
+}
+function loseCurrent(reason){
+  var word = state.current;
+  state.missed.push(word.id);
+  addWrong(word.id);
+  var el = cardEl(word.id);
+  if(el){ el.classList.add("rivals"); el.disabled = true; el.querySelector(".stamp").textContent = "對手取得 Rival’s"; }
+  settle(false, 0, reason);
+}
+function settle(won, pts, reason){
+  state.locked = true; state.answered++;
+  stopTimer(); stopSpeak();
+  stageResults[state.q] = won;
+  renderDots(stageResults); renderFloors();
+  var word = state.current;
+  var fb = $("feedback");
+  fb.className = "feedback show " + (won ? "good" : "bad");
+  var head = won
+    ? "搶到了！Got it! <span class='pts'>+" + pts + " 分 pts</span>　<b>" + esc(word.w) + "</b>（" + esc(word.pos) + "）" + esc(word.zh)
+    : esc(reason || "被搶走了！The rival got it!") + " 正解是 The answer is <b>" + esc(word.w) + "</b>（" + esc(word.pos) + "）" + esc(word.zh) + "，這張歸對手。The rival takes this card.";
+  fb.innerHTML = head + "<small>" + esc(word.def) + (word.note ? "　·　" + esc(word.note) : "") + "</small>";
+  /* show the full clue now */
+  if(state.clueStage === 1){ $("clue-text").textContent = state.currentClue.speech.replace(/\. ([^.]+)\.$/, ""); }
+  else revealClueText(word, true);
+  state.q++;
+  state.nextTimer = setTimeout(nextQuestion, won ? 1500 : 2300);
+}
+
+function recordStageScore(){
+  state.stageScores.push({
+    stage: state.mode === "training" ? 0 : state.stage + 1,
+    name: state.mode === "training" ? "錯題特訓" : STAGES[state.stage].zh,
+    en: state.mode === "training" ? "REVIEW DRILL" : STAGES[state.stage].en,
+    score: state.score - state.stageStartScore,
+    taken: state.takenStage,
+    answered: PER_STAGE,
+    passed: state.takenStage >= PASS
+  });
+}
+function stageEnd(){
+  recordStageScore();
+  stopTimer(); stopSpeak(); state.locked = true;
+  var passed = state.takenStage >= PASS;
+  if(state.mode === "training"){
+    if(passed) sndClear();
+    showOverlay({
+      floor:"特訓 · REVIEW DRILL", title: passed ? "特訓完成！" : "特訓結束", en: passed ? "DRILL COMPLETE" : "DRILL DONE",
+      stat: state.takenStage + " <small>/ " + PER_STAGE + " 張 cards</small>",
+      desc: passed ? "搶到 " + state.takenStage + " 張，答對的字已從待複習清單移除。看結算確認還剩哪些字要複習。"
+                   : "這次搶到 " + state.takenStage + " 張，沒關係——待複習清單還在，休息一下再練一次。",
+      descEn: passed ? "You grabbed " + state.takenStage + " cards, and the words you got right have left your review list. Check the results to see what is left to review."
+                     : "You grabbed " + state.takenStage + " cards this time — no worries, your review list is still here. Rest a moment and drill again.",
+      actions:[{label:"看結算<small>RESULTS</small>", primary:true, fn:function(){ finishRun(false); }}]
+    });
+    return;
+  }
+  if(passed && state.stage < STAGES.length - 1){
+    sndClear();
+    var next = state.stage + 1;
+    showOverlay({
+      floor:"第 " + (state.stage+1) + " 樓通過 · FLOOR " + (state.stage+1) + " CLEARED", title:"晉級！上 " + (next+1) + " 樓", en:"LEVEL UP",
+      stat: state.takenStage + " <small>/ " + PER_STAGE + " 張 cards</small>",
+      desc:"這一關搶到 " + state.takenStage + " 張，目前總分 " + state.score + "。下一關是「" + STAGES[next].zh + "」。",
+      descEn:"You grabbed " + state.takenStage + " cards on this floor; total score " + state.score + ". Next floor: " + STAGES[next].short + ".",
+      actions:[{label:"前往第 " + (next+1) + " 關<small>NEXT FLOOR</small>", primary:true, fn:function(){ stageIntro(next); }}]
+    });
+  }else if(passed){
+    state.clearedAll = true; sndClear(); confetti();
+    showOverlay({
+      floor:"頂樓 · TOP FLOOR", title:"登頂！全關通過", en:"CHAMPION",
+      stat: state.score + " <small>分 pts</small>",
+      desc:"六個樓層全部通過，搶到 " + state.takenTotal + " 張牌。櫃檯退房，領你的試住員退房報告！",
+      descEn:"All six floors cleared with " + state.takenTotal + " cards grabbed. Check out at the front desk and pick up your Hotel Tester Check-out Report!",
+      actions:[{label:"櫃檯結算<small>CHECK-OUT</small>", primary:true, fn:function(){ finishRun(true); }}]
+    });
+  }else{
+    showOverlay({
+      floor:"第 " + (state.stage+1) + " 樓 · FLOOR " + (state.stage+1), title:"這一關沒搶到 " + PASS + " 張", en:"GAME OVER",
+      stat: state.takenStage + " <small>/ " + PER_STAGE + " 張 cards</small>",
+      desc:"本場到第 " + (state.stage+1) + " 關（" + STAGES[state.stage].zh + "）結束，總分 " + state.score + "。先看結算與待複習清單，練完錯題再來挑戰！",
+      descEn:"This run ends on Floor " + (state.stage+1) + " (" + STAGES[state.stage].short + "), total score " + state.score + ". Check your results and review list, drill the missed words, then challenge again!",
+      actions:[{label:"看結算<small>RESULTS</small>", primary:true, fn:function(){ finishRun(false); }}]
+    });
+  }
+  renderFloors();
+}
+
+/* ================= Results ================= */
+function uniqueMissed(){
+  var seen = {}, out = [];
+  state.missed.forEach(function(id){ if(!seen[id]){ seen[id]=1; out.push(BY_ID[id]); } });
+  return out;
+}
+/* ================= Check-out report + VIP ================= */
+var VIP_LINE = 900; /* per-stage VIP threshold: avg 150 pts over 6 cards */
+function vipBadge(score){
+  if(score >= VIP_LINE) return {cls:"vip", text:"★ VIP"};
+  if(score >= VIP_LINE - 150) return {cls:"near", text:"接近 VIP · 差 " + (VIP_LINE - score) + " 分 · Near VIP, " + (VIP_LINE - score) + " pts to go"};
+  return {cls:"", text:"差 " + (VIP_LINE - score) + " 分達 VIP 線 · " + (VIP_LINE - score) + " pts to the VIP line"};
+}
+function stageLabelOf(r){ return r.stage === 0 ? "特訓 Review Drill" : "第 " + r.stage + " 關 · " + r.name; }
+function renderStageReport(){
+  var head = "<div class='sr-head'><span>樓層 FLOOR</span><span>分數 SCORE</span><span>搶牌 CARDS</span><span>VIP 門檻 VIP LINE（900 分 pts）</span></div>";
+  var rows = state.stageScores.map(function(r){
+    var b = vipBadge(r.score);
+    var pct = Math.min(100, Math.round(100 * r.score / VIP_LINE));
+    return "<div class='stage-row'>" +
+      "<span class='sr-name'>" + esc(stageLabelOf(r)) + "<small>" + esc(r.en) + (r.passed ? " · 晉級 Passed" : " · 未晉級 Not passed") + "</small></span>" +
+      "<span class='sr-num'>" + r.score + "<small>分 pts</small></span>" +
+      "<span class='sr-num'>" + r.taken + " / " + r.answered + "<small>張 cards</small></span>" +
+      "<span class='vip-cell'><span class='vip-badge " + b.cls + "'>" + esc(b.text) + "</span>" +
+      "<span class='vip-track'><span class='vip-fill' style='display:block;width:" + pct + "%'></span></span></span>" +
+      "</div>";
+  }).join("");
+  $("stage-report").innerHTML = head + rows;
+}
+/* ================= Send result to teacher's sheet ================= */
+function getSheetUrl(){ return APPS_SCRIPT_URL; }
+function sheetStatus(msg, kind){
+  var el = $("sheet-status");
+  el.textContent = msg;
+  el.className = "sheet-status" + (kind ? " " + kind : "");
+}
+function resetSheetExport(){
+  state.sheetSending = false; state.sheetSent = false; state.sheetArmPractice = false;
+  state.sheetConfirmed = false; state.sheetUnverified = false;
+  state.submissionId = makeSubmissionId(); /* one id per result: retries reuse it, receiver deduplicates */
+  state.sheetSentEmail = ""; state.emailReportSending = false; state.emailReportSentTo = [];
+  var btn = $("btn-export-sheet");
+  btn.disabled = false;
+  btn.innerHTML = "送出到老師試算表（有填 email 同時寄報告）<small>SEND TO TEACHER'S SHEET · EMAILS YOUR REPORT IF FILLED IN</small>";
+  updateEmailResendUI();
+  sheetStatus("按「送出到老師試算表」會把這筆成績（班級座號、總分、每層樓分數、待複習字）送到老師的試算表，送出後系統會向櫃檯確認是否真的收到——看到「已確認送達」才算完成；無法確認或失敗時可以再按「重新送出」，重送用的是同一筆編號，老師端能辨認是同一筆成績。有填 email 的話，個別退房報告會寄到你的信箱；不填就不寄。送出後才補填或更正 email，也可以再按「補寄退房報告」。 / Tapping Send sends this result (class, seat, total score, score on each floor, words to review) to your teacher’s sheet, and the game then confirms with the front desk that it really arrived. Wait for “Confirmed delivered”; if it cannot confirm, tap Send again — the retry carries the same submission number, so your teacher’s side can recognize it as the same result. If you filled in an email, your individual check-out report will be emailed to you; leave it blank and nothing is emailed. You can also add or fix your email after sending and tap “Email my report”.");
+}
+/* ---------- Delivery with confirmation ----------
+   A no-cors POST response is opaque: resolving only means "request left",
+   not "sheet stored it" (a blocked request, a login redirect or a receiver
+   error all look the same). So after posting, the game asks the receiver
+   (GET ?action=check&id=...) whether this submission id is really in the
+   sheet / the report email really went out, and only then claims success.
+   If fetch is blocked in this browser, or the receiver is reachable but has
+   no record, it retries once through a hidden form post. Retries reuse the
+   same submission id, so the receiver can deduplicate instead of adding
+   another row or emailing twice. */
+function makeSubmissionId(){
+  return "l6-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+}
+function delayMs(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function fetchWithTimeout(url, opts, ms){
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, ms) : 0;
+  if(ctrl) opts.signal = ctrl.signal;
+  return fetch(url, opts).then(function(r){ clearTimeout(timer); return r; },
+    function(e){ clearTimeout(timer); throw e; });
+}
+function postViaFetch(payload){
+  /* no-cors + text/plain avoids a CORS preflight Apps Script cannot answer.
+     No keepalive: some in-app browsers reject or silently drop keepalive
+     cross-origin posts, which lost real submissions. */
+  return fetchWithTimeout(getSheetUrl(), {
+    method:"POST", mode:"no-cors",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify(payload)
+  }, 12000).then(function(){ return true; }).catch(function(){ return false; });
+}
+function postViaBeacon(payload){
+  /* sendBeacon is built for fire-and-forget posts and survives in browsers
+     where fetch is restricted. */
+  try{
+    if(!navigator.sendBeacon) return Promise.resolve(false);
+    var ok = navigator.sendBeacon(getSheetUrl(),
+      new Blob([JSON.stringify(payload)], {type:"text/plain;charset=utf-8"}));
+    return Promise.resolve(!!ok);
+  }catch(e){ return Promise.resolve(false); }
+}
+function postViaForm(payload){
+  /* Fallback transport for browsers/webviews that block fetch to the sheet.
+     A text/plain form body is "name=value", so the JSON is split across the
+     field name and value in a way that reassembles into valid JSON, which
+     the receiver's JSON.parse(e.postData.contents) reads unchanged.
+     The hidden frame stays alive for 12s: removing it early can abort the
+     request in some browsers before the receiver has stored the row. */
+  return new Promise(function(resolve){
+    try{
+      var frameName = "sheet-post-frame-" + Math.random().toString(36).slice(2, 8);
+      var iframe = document.createElement("iframe");
+      iframe.name = frameName; iframe.title = "";
+      iframe.setAttribute("aria-hidden", "true"); iframe.style.display = "none";
+      var form = document.createElement("form");
+      form.method = "POST"; form.action = getSheetUrl();
+      form.target = frameName; form.enctype = "text/plain"; form.style.display = "none";
+      var input = document.createElement("input");
+      input.type = "hidden";
+      var json = JSON.stringify(payload);
+      input.name = json.slice(0, -1) + ',"pad":"';
+      input.value = '"}';
+      form.appendChild(input);
+      document.body.appendChild(iframe);
+      document.body.appendChild(form);
+      form.submit();
+      setTimeout(function(){ resolve(true); }, 3500);
+      setTimeout(function(){ try{ form.remove(); iframe.remove(); }catch(e){} }, 12000);
+    }catch(e){ resolve(false); }
+  });
+}
+/* JSONP channel: a plain <script> request, the one cross-origin channel that
+   works even where fetch/form posts are blocked, and whose reply the game can
+   actually read. Needs receiver v5 (callback support); with an older receiver
+   the reply is not JavaScript, the callback never fires, and this resolves
+   null after the timeout so the other transports still get their turn. */
+var jsonpState = "unknown"; /* unknown | yes | no */
+function jsonpRequest(params, timeoutMs){
+  return new Promise(function(resolve){
+    var cb = "__l6cb" + Math.random().toString(36).slice(2, 10);
+    var script = document.createElement("script");
+    var done = false;
+    function finish(data){
+      if(done) return; done = true;
+      try{ delete window[cb]; }catch(e){ window[cb] = undefined; }
+      try{ script.remove(); }catch(e){}
+      resolve(data);
+    }
+    window[cb] = function(data){ jsonpState = "yes"; finish(data || null); };
+    var qs = Object.keys(params).map(function(k){
+      return encodeURIComponent(k) + "=" + encodeURIComponent(params[k]);
+    }).join("&");
+    script.src = getSheetUrl() + "?" + qs + "&callback=" + cb;
+    script.onerror = function(){ finish(null); };
+    setTimeout(function(){ finish(null); }, timeoutMs || 8000);
+    document.head.appendChild(script);
+  });
+}
+function verifySubmission(email, wantEmail){
+  /* -> {status:"found"|"notfound"|"unknown", emailSent:bool}
+     "unknown" = no check channel could run; never treated as proof. */
+  var id = state.submissionId;
+  if(!id) return Promise.resolve({status:"unknown", emailSent:false});
+  function judge(data){
+    if(!data || typeof data.found !== "boolean") return null;
+    var ok = wantEmail ? !!data.emailSent : !!data.found;
+    return {status: ok ? "found" : "notfound", emailSent: !!data.emailSent};
+  }
+  var url = getSheetUrl() + "?action=check&id=" + encodeURIComponent(id) +
+    (email ? "&email=" + encodeURIComponent(email) : "");
+  var delays = [0, 2000, 4000];
+  function fetchAttempt(i){
+    return fetchWithTimeout(url, {method:"GET"}, 7000)
+      .then(function(r){ return r.text(); })
+      .then(function(text){
+        var data = null;
+        try{ data = JSON.parse(text); }catch(e){}
+        var v = judge(data);
+        if(!v) return {status:"unknown", emailSent:false};
+        if(v.status === "found") return v;
+        if(i < delays.length - 1) return delayMs(delays[i + 1]).then(function(){ return fetchAttempt(i + 1); });
+        return v;
+      })
+      .catch(function(){
+        if(i < 1) return delayMs(1500).then(function(){ return fetchAttempt(i + 1); });
+        return {status:"unknown", emailSent:false};
+      });
+  }
+  return fetchAttempt(0).then(function(v){
+    if(v.status !== "unknown" || jsonpState === "no") return v;
+    /* fetch check blocked here: try the script-tag check (receiver v5). */
+    return jsonpRequest({action:"check", id:id, email:email || ""}, 6000).then(function(data){
+      var jv = judge(data);
+      if(!jv){ jsonpState = "no"; return v; }
+      return jv;
+    });
+  });
+}
+function postViaJsonp(payload, wantEmail){
+  /* Last-resort submit over the script-tag channel (receiver v5
+     action=submit). Its reply is readable, so a success here is its own
+     confirmation. Resolves true only when the receiver confirms. */
+  if(jsonpState === "no") return Promise.resolve(false);
+  var slim = {};
+  Object.keys(payload).forEach(function(k){ if(k !== "reviewDetails") slim[k] = payload[k]; });
+  return jsonpRequest({action:"submit", payload:JSON.stringify(slim)}, 10000).then(function(data){
+    if(!data || !data.ok) return false;
+    return wantEmail ? !!data.emailSent : true;
+  });
+}
+function deliverPayload(payload, email, wantEmail, onProgress){
+  /* -> {outcome:"confirmed"|"unverified"|"failed"}
+     Tries every transport in turn, verifying with the receiver after each,
+     and stops as soon as delivery is confirmed. Retries reuse the same
+     submission id, so the receiver deduplicates instead of adding rows. */
+  var sentSomething = false, sawNotFound = false, stepNo = 0;
+  var transports = [
+    function(){ return postViaFetch(payload); },
+    function(){ return postViaBeacon(payload); },
+    function(){ return postViaForm(payload); },
+    function(){ return postViaJsonp(payload, wantEmail); }
+  ];
+  function attempt(i){
+    if(i >= transports.length){
+      if(sawNotFound) return {outcome:"failed"};
+      return {outcome: sentSomething ? "unverified" : "failed"};
+    }
+    stepNo++;
+    if(onProgress) onProgress(stepNo, transports.length);
+    return transports[i]().then(function(sent){
+      if(sent) sentSomething = true;
+      if(i === transports.length - 1 && sent) return {outcome:"confirmed"}; /* JSONP reply already confirms */
+      return verifySubmission(email, wantEmail).then(function(v){
+        if(v.status === "found") return {outcome:"confirmed"};
+        if(v.status === "notfound") sawNotFound = true;
+        return attempt(i + 1);
+      });
+    }).catch(function(){ return attempt(i + 1); });
+  }
+  return attempt(0);
+}
+/* After the score has been sent, students may still add or correct their
+   email and request the individual report only (action:"email_report_only"):
+   the receiver emails the report without adding another score row, so the
+   sheet and the VIP wall are untouched. The same address is never emailed
+   twice for one run. */
+function normEmail(e){ return String(e || "").trim().toLowerCase(); }
+function emailAlreadySent(email){
+  var n = normEmail(email);
+  if(!n) return false;
+  /* Only a confirmed delivery counts as "already emailed"; an unconfirmed
+     send may never have arrived, so the student must be able to retry.
+     The receiver deduplicates by submission id + email either way. */
+  if(state.sheetConfirmed && normEmail(state.sheetSentEmail) === n) return true;
+  return state.emailReportSentTo.indexOf(n) >= 0;
+}
+function updateEmailResendUI(){
+  var wrap = $("email-resend"), btn = $("btn-email-report"), hint = $("email-resend-hint");
+  if(!wrap || !btn || !hint) return;
+  if(!state.sheetSent){
+    wrap.classList.remove("show");
+    btn.disabled = true;
+    hint.innerHTML = "";
+    return;
+  }
+  wrap.classList.add("show");
+  var email = $("input-email").value.trim();
+  var valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  var already = emailAlreadySent(email);
+  btn.disabled = state.emailReportSending || !valid || already;
+  btn.innerHTML = state.emailReportSending
+    ? "補寄中…<small>SENDING</small>"
+    : "補寄退房報告<small>EMAIL MY REPORT · SCORE NOT SENT AGAIN</small>";
+  if(state.emailReportSending){
+    hint.innerHTML = "正在補寄退房報告…<span class='en-line'>Emailing your check-out report…</span>";
+  }else if(!email){
+    hint.innerHTML = "成績已送出。剛才沒填 email 也沒關係：在上方補填 email，按鈕就會啟用，只補寄報告、不重複送成績。" +
+      "<span class='en-line'>Your score is already sent. No email earlier? Fill one in above and this button will switch on — it only emails the report, without sending your score again.</span>";
+  }else if(!valid){
+    hint.innerHTML = "email 格式看起來不對，檢查後按鈕就會啟用。只補寄報告、不重複送成績。" +
+      "<span class='en-line'>That email doesn’t look right yet — fix it and this button will switch on. Report only; your score is not sent again.</span>";
+  }else if(already){
+    hint.innerHTML = "退房報告已經寄到 " + esc(email) + " 了，同一個 email 不會重複寄。打錯的話，把 email 改成正確的再補寄。" +
+      "<span class='en-line'>Your report has already been emailed to " + esc(email) + ", so it won’t be sent to the same address again. Typed it wrong? Change it to the correct address and email it again.</span>";
+  }else{
+    hint.innerHTML = "可以補寄到 " + esc(email) + "：只寄個別退房報告，成績不會重複送到試算表。" +
+      "<span class='en-line'>Ready to email your report to " + esc(email) + " — report only; your score will not be sent to the sheet again.</span>";
+  }
+}
+function sendEmailReportOnly(){
+  if(!state.sheetSent || state.emailReportSending) return;
+  var email = $("input-email").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    sheetStatus("請先在上方填好正確的 email，再按「補寄退房報告」。 / Fill in a correct email above first, then tap “Email my report”.", "err");
+    $("input-email").focus();
+    updateEmailResendUI();
+    return;
+  }
+  if(emailAlreadySent(email)){
+    sheetStatus("退房報告已經寄到 " + email + " 了，同一個 email 不會重複寄；打錯就改成正確的 email 再補寄。 / Your report has already been emailed to " + email + " and won’t be sent to the same address again. If it was wrong, change it to the correct address and try again.", "err");
+    updateEmailResendUI();
+    return;
+  }
+  var missed = uniqueMissed();
+  var payload = {
+    action: "email_report_only", /* receiver: email the report only, no new score row */
+    submissionId: state.submissionId,
+    email: email,
+    "class": state.cls || "",
+    seat: state.seat || "",
+    score: state.score,
+    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
+    stageScores: state.stageScores,
+    reviewWords: missed.map(function(x){ return x.w; })
+  };
+  state.emailReportSending = true;
+  updateEmailResendUI();
+  sheetStatus("正在補寄退房報告到 " + email + "，並確認是否寄出… Emailing your check-out report to " + email + " and confirming it went out…");
+  deliverPayload(payload, email, true, function(step, total){
+    sheetStatus("正在補寄退房報告到 " + email + "（第 " + step + "／" + total + " 種送出方式），並確認是否寄出…請不要關掉這一頁。 Emailing your check-out report to " + email + " (method " + step + " of " + total + ") and confirming it went out — keep this page open.");
+  }).then(function(res){
+    state.emailReportSending = false;
+    if(res.outcome === "confirmed"){
+      state.emailReportSentTo.push(normEmail(email));
+      updateEmailResendUI();
+      sheetStatus("✓ 已確認寄出：個別退房報告已寄到 " + email + "，記得也檢查垃圾郵件匣。成績沒有重複送出。"
+        + " / Confirmed — your individual check-out report has been emailed to " + email + "; check your spam folder too. Your score was not sent again.", "ok");
+      sndGood();
+    }else if(res.outcome === "unverified"){
+      updateEmailResendUI();
+      sheetStatus("補寄請求已送出，但這台裝置無法即時確認是否寄到 " + email + "。先檢查信箱與垃圾郵件匣；沒收到就再按一次「補寄退房報告」（若剛才其實已寄出，可能會收到兩封相同的報告）。"
+        + " / The request was sent, but this device could not confirm delivery to " + email + ". Check your inbox and spam folder first; if nothing arrived, tap “Email my report” again (if the first one did go out, you may receive the same report twice).", "err");
+      sndBad();
+    }else{
+      updateEmailResendUI();
+      sheetStatus("補寄失敗：櫃檯確認報告還沒寄出。請確認網路後再按一次「補寄退房報告」。"
+        + " / Emailing failed — the front desk confirms the report has not gone out yet. Check your connection and tap “Email my report” again.", "err");
+      sndBad();
+    }
+  });
+}
+function exportToSheet(){
+  if(state.sheetSending) return;
+  if(state.sheetSent && state.sheetConfirmed) return; /* confirmed: never send twice */
+  var btn = $("btn-export-sheet");
+  var email = $("input-email").value.trim();
+  if(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+    sheetStatus("email 格式看起來不對，請檢查後再送出；不想收報告就把 email 欄清空再送。 / That email doesn’t look right — check it and send again, or clear the email box if you don’t want a report.", "err");
+    $("input-email").focus();
+    return;
+  }
+  if(state.practice && !state.sheetArmPractice){
+    state.sheetArmPractice = true;
+    btn.innerHTML = "未填班級座號，確定送出？<small>NO CLASS OR SEAT · TAP AGAIN TO SEND ANYWAY</small>";
+    sheetStatus("你這場是練習模式，沒有班級座號，老師會分不出是誰的成績。確定要送出就再按一次；不然請回櫃檯填好班級座號再玩一場。 / This run is Practice Mode with no class or seat, so your teacher won’t know whose score it is. Tap again to send anyway, or go back to the lobby, fill in your class and seat, and play again.", "err");
+    return;
+  }
+  var missed = uniqueMissed();
+  var payload = {
+    submissionId: state.submissionId, /* retries reuse this id; receiver deduplicates */
+    "class": state.cls || "",
+    seat: state.seat || "",
+    email: email, /* optional: "" = student chose not to receive an individual report */
+    score: state.score,
+    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
+    cleared: !!state.clearedAll,
+    mode: state.mode,
+    takenTotal: state.takenTotal,
+    answered: state.answered,
+    accuracy: state.answered ? Math.round(100 * state.correctTotal / state.answered) : null,
+    stageScores: state.stageScores, /* [{stage,name,en,score,taken,answered,passed}] for Top-10 VIP per stage */
+    reviewCount: missed.length,
+    reviewWords: missed.map(function(x){ return x.w; }),
+    code: "", /* kept empty for sheet compatibility; no backup code anymore */
+    timestamp: new Date().toISOString()
+  };
+  state.sheetSending = true;
+  btn.disabled = true;
+  btn.innerHTML = "送出中…<small>SENDING</small>";
+  sheetStatus("正在送到老師的試算表，並向櫃檯確認是否收到…請等畫面顯示結果，不要關掉這一頁。 Sending to your teacher’s sheet and confirming receipt — wait for the result and keep this page open.");
+  deliverPayload(payload, email, false, function(step, total){
+    sheetStatus("正在送到老師的試算表（第 " + step + "／" + total + " 種送出方式），並向櫃檯確認是否收到…請等畫面顯示「已確認送達」，不要關掉這一頁。 Sending to your teacher’s sheet (method " + step + " of " + total + ") and confirming receipt — wait for “Confirmed delivered” and keep this page open.");
+  }).then(function(res){
+    state.sheetSending = false;
+    if(res.outcome === "confirmed"){
+      state.sheetSent = true; state.sheetConfirmed = true; state.sheetUnverified = false;
+      state.sheetSentEmail = email;
+      btn.disabled = true;
+      btn.innerHTML = "已確認送達 ✓<small>CONFIRMED DELIVERED</small>";
+      updateEmailResendUI();
+      loadVip(true); /* the row is in the sheet: refresh the wall right away */
+      sheetStatus("✓ 已確認送達老師試算表。" + (email ? "個別退房報告會寄到 " + email + "，記得也檢查垃圾郵件匣。email 打錯的話，在上方更正後按「補寄退房報告」。" : "你沒有填 email，所以還沒寄個別報告；想收的話在上方補填 email，再按「補寄退房報告」，成績不會重複送出。")
+        + " / Confirmed — your score is in your teacher’s sheet. " + (email ? "Your individual report will be emailed to " + email + " — check your spam folder too. Typed it wrong? Fix it above and tap “Email my report”." : "No email filled in, so no individual report has been emailed yet. Want one? Add your email above and tap “Email my report” — your score will not be sent again."), "ok");
+      sndGood();
+    }else if(res.outcome === "unverified"){
+      state.sheetSent = true; state.sheetConfirmed = false; state.sheetUnverified = true;
+      state.sheetSentEmail = email;
+      btn.disabled = false;
+      btn.innerHTML = "重新送出（確認送達）<small>SEND AGAIN TO CONFIRM</small>";
+      updateEmailResendUI();
+      setTimeout(function(){ loadVip(true); }, 2500);
+      sheetStatus("已送出，但這台裝置無法即時確認老師是否收到。請老師看試算表「L6闖關成績」工作表有沒有這筆；若沒有，再按「重新送出（確認送達）」——重送用同一筆編號，老師端能辨認；若剛才其實已送達，試算表可能多一列相同成績，老師刪除即可。" + (email ? "個別報告若沒寄到 " + email + "，也可以在上方按「補寄退房報告」。" : "")
+        + " / Sent, but this device could not confirm your teacher received it. Ask your teacher to check the “L6闖關成績” tab in the sheet; if your row is not there, tap “Send again to confirm” — the retry carries the same submission number so it can be recognized; if the first send did arrive, the sheet may show one duplicate row your teacher can delete." + (email ? " If the report did not reach " + email + ", you can also tap “Email my report” above." : ""), "err");
+      sndBad();
+    }else{
+      state.sheetSent = false; state.sheetConfirmed = false; state.sheetUnverified = false;
+      btn.disabled = false;
+      btn.innerHTML = "重新送出<small>TRY AGAIN</small>";
+      updateEmailResendUI();
+      sheetStatus("送出失敗：櫃檯確認老師試算表還沒有這筆成績。請確認網路後再按「重新送出」，成績還在這一頁，不會消失；email 報告也還沒寄。若重送還是失敗，請把這個畫面截圖給老師看。"
+        + " / Sending failed — the front desk confirms your score is not in your teacher’s sheet yet. Check your connection and tap Send again; your result is still on this page, and no report email has gone out yet. If it keeps failing, screenshot this screen for your teacher.", "err");
+      sndBad();
+    }
+  });
+}
+$("btn-export-sheet").addEventListener("click", function(){ exportToSheet(); });
+$("btn-email-report").addEventListener("click", sendEmailReportOnly);
+$("input-email").addEventListener("input", updateEmailResendUI);
+
+function finishRun(cleared){
+  hideOverlay();
+  state.finished = true; state.clearedAll = cleared || state.clearedAll;
+  if(state.mode === "challenge"){
+    var best = store.get("l6-karuta-best", null);
+    if(best===null || state.score > best) store.set("l6-karuta-best", state.score);
+  }
+  var who = state.practice ? "練習模式 Practice" :
+    ((state.cls||"") + (state.seat ? "　座號 Seat " + state.seat : "")).trim();
+  $("result-title").innerHTML = (state.mode === "training" ? "特訓結算" : state.clearedAll ? "登頂結算" : "闖關結算")
+    + "<small>" + (state.mode === "training" ? "REVIEW DRILL CHECK-OUT" : state.clearedAll ? "CHAMPION CHECK-OUT" : "CHECK-OUT") + "</small>";
+  $("result-who").textContent = who + "　·　翰林 III L6 · Getting Paid to Stay at Hotels";
+  $("stat-score").textContent = state.score;
+  $("stat-stage").textContent = state.mode === "training" ? "特訓 Drill" : (state.clearedAll ? "6F ✓" : state.reachedStage + "F");
+  $("stat-cards").textContent = state.takenTotal + " / " + state.answered;
+  $("stat-acc").textContent = state.answered ? Math.round(100 * state.correctTotal / state.answered) + "%" : "—";
+  renderStageReport();
+  resetSheetExport();
+  vipTab.result = (state.mode === "challenge" && !state.clearedAll && state.reachedStage >= 1)
+    ? String(state.reachedStage - 1) : "total";
+  renderVipWalls();
+  if(Date.now() - vipLastFetch > 60000) loadVip(false);
+
+  var missed = uniqueMissed();
+  if(missed.length === 0){
+    $("review-wrap").innerHTML = "<div class='allclear'>這一場沒有被搶走的字，21 字全都掌握得很好。挑戰看看能不能用更快的速度再登頂一次！"
+      + "<span class='en-line'>No cards were taken from you this run — you have all 21 words. Try topping the hotel again, even faster!</span></div>";
+  }else{
+    $("review-wrap").innerHTML = "<ul class='reviewlist'>" + missed.map(function(x){
+      var ex = x.col.replace(/___/g, x.w);
+      return "<li><b>" + esc(x.w) + "</b><i>" + esc(x.pos) + "</i><span>" + esc(x.zh) + " — " + esc(x.def) + "</span>" +
+        "<span class='ex'>" + esc(ex) + "</span>" +
+        (x.note ? "<span>" + esc(x.note) + "</span>" : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  $("btn-result-training").style.display = wrongIds().length ? "" : "none";
+  renderFloors(); renderRecords();
+  showScreen("result");
+}
+$("btn-again").addEventListener("click", function(){
+  if(state.mode === "training") startTraining(false); else startChallenge();
+});
+$("btn-result-training").addEventListener("click", function(){ startTraining(false); });
+$("btn-home").addEventListener("click", function(){
+  state.finished = false; state.stage = 0; state.score = 0; state.mode = "challenge";
+  renderFloors(); renderRecords(); showScreen("start");
+});
+
+/* ================= Overlay ================= */
+function showOverlay(o){
+  $("overlay-floor").textContent = o.floor || "";
+  $("overlay-title").innerHTML = esc(o.title) + (o.en ? "<small>" + esc(o.en) + "</small>" : "");
+  var st = $("overlay-stat");
+  if(o.stat){ st.innerHTML = o.stat; st.style.display = ""; } else st.style.display = "none";
+  $("overlay-desc").innerHTML = esc(o.desc || "") + (o.descEn ? "<span class='en-line'>" + esc(o.descEn) + "</span>" : "");
+  var wrap = $("overlay-actions"); wrap.innerHTML = "";
+  if(o.actions && o.actions.length > 1) wrap.className = "btn-row"; else wrap.className = "";
+  (o.actions||[]).forEach(function(a){
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "btn " + (a.primary ? "btn-primary" : "btn-ghost");
+    b.innerHTML = a.label;
+    b.addEventListener("click", a.fn);
+    wrap.appendChild(b);
+  });
+  $("overlay").classList.add("show");
+  var first = wrap.querySelector("button");
+  if(first) setTimeout(function(){ first.focus(); }, 60);
+}
+function hideOverlay(){ $("overlay").classList.remove("show"); }
+
+/* ================= Confetti ================= */
+function confetti(){
+  if(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var wrap = document.createElement("div"); wrap.className = "confetti";
+  var colors = ["#d9a441","#f0c66d","#2a9d8f","#e4572e","#fdf8ec"];
+  for(var i=0;i<70;i++){
+    var p = document.createElement("i");
+    p.style.left = Math.random()*100 + "vw";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDuration = (2.2 + Math.random()*1.8) + "s";
+    p.style.animationDelay = (Math.random()*0.7) + "s";
+    p.style.transform = "rotate(" + Math.random()*360 + "deg)";
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(function(){ wrap.remove(); }, 5200);
+}
+
+/* ================= Input wiring ================= */
+$("checkin-form").addEventListener("submit", function(e){
+  e.preventDefault();
+  beep(660,.1,"sine",0); /* unlock audio on user gesture */
+  startChallenge();
+});
+$("btn-training").addEventListener("click", function(){
+  beep(660,.1,"sine",0);
+  startTraining(false);
+});
+document.addEventListener("keydown", function(e){
+  if(!$("screen-game").classList.contains("active")) return;
+  if($("overlay").classList.contains("show")) return;
+  var n = parseInt(e.key, 10);
+  if(n >= 1 && n <= TABLE_SIZE){
+    var word = state.table[n-1];
+    var el = $("table").children[n-1];
+    if(word && el) grab(word, el);
+  }
+  if((e.key === "r" || e.key === "R") && currentSpeech && state.clueStage === 1 && !state.locked){
+    speak(currentSpeech, 0.95);
+  }
+});
+
+/* ================= VIP honor wall (Top 10 per floor) =================
+   Data comes from the teacher's Apps Script web app:
+   GET APPS_SCRIPT_URL?action=vip
+     -> {stages: [[{class, seat, score}, ...] x6], total: [{class, seat, score}, ...]}
+   Loading / empty / failure all degrade to a friendly note; the game never
+   waits on this request. */
+var vipData = null;          /* {stages:[[...]], total:[...]} once loaded */
+var vipStatus = "loading";   /* loading | ok | error */
+var vipLastFetch = 0;
+var vipTab = {home:"total", result:"total"};
+
+function vipClean(list){
+  if(!Array.isArray(list)) return [];
+  return list.map(function(e){
+    e = e || {};
+    return {
+      cls: String(e["class"] == null ? "" : e["class"]).trim(),
+      seat: String(e.seat == null ? "" : e.seat).trim(),
+      score: Math.round(Number(e.score) || 0)
+    };
+  }).filter(function(e){ return e.score > 0 || e.cls || e.seat; })
+    .sort(function(a,b){ return b.score - a.score; })
+    .slice(0, 10);
+}
+function vipListFor(tab){
+  if(!vipData) return [];
+  if(tab === "total") return vipData.total;
+  var i = parseInt(tab, 10);
+  return (vipData.stages[i] || []);
+}
+function vipIsMe(e){
+  var cls = (state.cls || $("input-class").value || "").trim();
+  var seat = (state.seat || $("input-seat").value || "").trim();
+  if(!cls && !seat) return false;
+  var seatEq = seat && e.seat &&
+    (seat === e.seat || (isFinite(+seat) && isFinite(+e.seat) && +seat === +e.seat));
+  return (!cls || cls === e.cls) && !!seatEq;
+}
+function vipTabsHtml(selected){
+  var tabs = [{key:"total", zh:"總榜", en:"Total"}].concat(STAGES.map(function(s,i){
+    return {key:String(i), zh:(i+1) + "F · " + s.zh, en:s.short};
+  }));
+  return tabs.map(function(t){
+    return "<button class='vip-tab' type='button' role='tab' data-vip-tab='" + t.key + "'" +
+      " aria-selected='" + (t.key === selected) + "'>" + esc(t.zh) + "<small>" + esc(t.en) + "</small></button>";
+  }).join("");
+}
+function vipBodyHtml(tab){
+  if(vipStatus === "loading"){
+    return "<div class='vip-skel' aria-label='榜單載入中 Loading the board'><i></i><i></i><i></i></div>" +
+      "<p class='vip-sub'>正在向櫃檯查詢 VIP 名單…不用等，先登記闖關也沒問題。"
+      + "<span class='en-line'>Asking the front desk for the VIP list… No need to wait — check in and play.</span></p>";
+  }
+  if(vipStatus === "error"){
+    return "<div class='vip-empty'><b>榮譽牆暫時連不上 The wall can’t connect right now</b><br>" +
+      "不影響闖關，先玩一場熱身；稍後按「重新整理榜單」再看看誰在牆上。"
+      + "<span class='en-line'>It won’t affect your game. Play a warm-up round, then tap Refresh to see who’s on the wall.</span></div>";
+  }
+  var list = vipListFor(tab);
+  if(!list.length){
+    var any = vipData.total.length || vipData.stages.some(function(a){ return a.length; });
+    return "<div class='vip-empty'>" + (any
+      ? "<b>這一層還沒有人上榜 No one on this floor yet</b><br>空位全留給你——搶下這一關的第一名！"
+        + "<span class='en-line'>Every spot is open — take first place on this floor!</span>"
+      : "<b>榮譽牆還空著 The wall is still empty</b><br>還沒有人送出成績。第一個登上 VIP 的人，就是你——闖完一場、送出成績，名字就掛上牆！"
+        + "<span class='en-line'>No scores sent in yet. Be the first VIP on the wall — finish a run, send your score, and your name goes up!</span>") +
+      "</div>";
+  }
+  var stageName = tab === "total" ? "總分 Total score" : "第 " + (parseInt(tab,10)+1) + " 關 · " + STAGES[parseInt(tab,10)].zh + " · Floor " + (parseInt(tab,10)+1) + " · " + STAGES[parseInt(tab,10)].short;
+  return "<ol class='vip-list'>" + list.map(function(e,i){
+    var me = vipIsMe(e);
+    var who = (e.cls || "—") + (e.seat ? "　座號 Seat " + e.seat : "");
+    return "<li class='vip-row r" + (i+1) + (me ? " me" : "") + "'>" +
+      "<span class='rank'>" + (i+1) + "</span>" +
+      "<span class='who'>" + esc(who) + (me ? "<span class='me-badge'>你 YOU</span>" : "") +
+      "<small>" + esc(stageName) + (i === 0 ? " · 目前領先 Leading" : "") + "</small></span>" +
+      "<span class='pts'>" + esc(String(Math.round(Number(e.score) || 0))) + "<small>分 PTS</small></span></li>";
+  }).join("") + "</ol>" +
+  (list.length < 10
+    ? "<p class='vip-sub'>目前 " + list.length + " 人上榜，還有 " + (10 - list.length) + " 個空位——送出你的成績就能佔一個！"
+      + "<span class='en-line'>" + list.length + " player(s) on the board so far, " + (10 - list.length) + " spot(s) left — send your score to claim one!</span></p>"
+    : "");
+}
+function vipPersonalHtml(){
+  if(vipStatus !== "ok" || state.mode !== "challenge") return null;
+  var total = vipData.total;
+  if(!total.length) return "榮譽牆還空著——<b>送出你的成績，搶下第一個 VIP 位置！</b>" + "<span class='en-line'>The wall is still empty — send your score and claim the first VIP spot!</span>";
+  var mine = total.filter(vipIsMe)[0];
+  if(mine) return "你已經在<b>總榜前十名</b>的牆上了（" + Math.round(Number(mine.score) || 0) + " 分）！守住位置，或再衝高一點。" + "<span class='en-line'>You’re on the overall Top 10 wall (" + Math.round(Number(mine.score) || 0) + " pts)! Hold your spot — or push even higher.</span>";
+  if(total.length < 10) return "總榜目前只有 " + total.length + " 人，<b>還有空位</b>——你的總分 " + state.score + " 分，送出成績就上牆！" + "<span class='en-line'>Only " + total.length + " player(s) on the overall board — spots are open. Your total is " + state.score + " pts; send your score to get on the wall!</span>";
+  var line = Math.round(Number(total[9].score) || 0); /* coerce sheet values to numbers before rendering */
+  if(state.score > line) return "你的總分 <b>" + state.score + " 分</b>已經超過總榜第 10 名的 " + line + " 分——送出成績，名字就掛上牆！" + "<span class='en-line'>Your total of " + state.score + " pts already beats No. 10’s " + line + " pts — send your score and your name goes on the wall!</span>";
+  return "你的總分 " + state.score + " 分，總榜第 10 名是 " + line + " 分，<b>只差 " + (line - state.score + 1) + " 分</b>就上牆——再比一場衝上去！"
+    + "<span class='en-line'>Your total is " + state.score + " pts and No. 10 has " + line + " pts — just " + (line - state.score + 1) + " more point(s) to get on the wall. Play again and push through!</span>";
+}
+function renderVipWall(id, key){
+  var root = $(id); if(!root) return;
+  root.querySelector(".vip-tabs").innerHTML = vipTabsHtml(vipTab[key]);
+  root.querySelector(".vip-body").innerHTML = vipBodyHtml(vipTab[key]);
+  var btn = root.querySelector("[data-vip-refresh]");
+  if(btn){
+    btn.disabled = vipStatus === "loading";
+    btn.textContent = vipStatus === "loading" ? "查詢中… Checking…" : "重新整理榜單 Refresh";
+  }
+}
+function renderVipWalls(){
+  renderVipWall("vip-home", "home");
+  renderVipWall("vip-result", "result");
+  var personal = vipPersonalHtml();
+  if(personal) $("vip-personal").innerHTML = personal;
+}
+function loadVip(force){
+  if(vipStatus === "loading" && vipLastFetch) return;
+  if(!force && vipStatus === "ok" && Date.now() - vipLastFetch < 30000) return;
+  vipStatus = "loading";
+  renderVipWalls();
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 12000) : 0;
+  fetch(APPS_SCRIPT_URL + "?action=vip", {
+    method:"GET",
+    signal: ctrl ? ctrl.signal : undefined
+  }).then(function(r){
+    if(!r.ok) throw new Error("HTTP " + r.status);
+    return r.text();
+  }).then(function(text){
+    clearTimeout(timer);
+    var data = JSON.parse(text);
+    if(!data || !Array.isArray(data.stages)) throw new Error("unexpected shape");
+    vipData = {
+      stages: STAGES.map(function(_,i){ return vipClean(data.stages[i]); }),
+      total: vipClean(data.total)
+    };
+    vipStatus = "ok"; vipLastFetch = Date.now();
+    renderVipWalls();
+  }).catch(function(){
+    clearTimeout(timer);
+    /* fetch blocked in this browser: retry over the script-tag channel. */
+    jsonpRequest({action:"vip"}, 8000).then(function(data){
+      if(data && Array.isArray(data.stages)){
+        vipData = {
+          stages: STAGES.map(function(_,i){ return vipClean(data.stages[i]); }),
+          total: vipClean(data.total)
+        };
+        vipStatus = "ok"; vipLastFetch = Date.now();
+      }else{
+        vipStatus = "error"; vipLastFetch = Date.now();
+      }
+      renderVipWalls(); /* friendly note only — never blocks the game */
+    });
+  });
+}
+["vip-home","vip-result"].forEach(function(id){
+  var key = id === "vip-home" ? "home" : "result";
+  $(id).addEventListener("click", function(e){
+    var tab = e.target.closest ? e.target.closest("[data-vip-tab]") : null;
+    if(tab){ vipTab[key] = tab.getAttribute("data-vip-tab"); renderVipWall(id, key); return; }
+    if(e.target.closest && e.target.closest("[data-vip-refresh]")) loadVip(true);
+  });
+});
+
+/* ================= Init ================= */
+(function init(){
+  var player = store.get("l6-karuta-player", null);
+  if(player){ $("input-class").value = player.cls || ""; $("input-seat").value = player.seat || ""; }
+  renderStartLists(); renderRecords(); renderFloors();
+  renderVipWalls();
+  loadVip(false); /* fire-and-forget: the wall fills in when the sheet answers */
+})();
+</script>
+</body>
+</html>

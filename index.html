@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
 <title>L6 單字闖關挑戰 Vocabulary Karuta Challenge</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -13,32 +13,33 @@
 <link href="https://fonts.googleapis.com/css2?family=Bpmf+Huninn&family=Marcellus&family=Nunito:wght@400;600;700;800;900&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet" />
 <style>
   :root{
-    --bg:#0d2b33; --bg2:#123a44; --panel:#143f4a; --panel2:#0f333d;
-    --ink:#f7f1e3; --ink-dim:#c9d6d2; --muted:#9fb8b2;
-    --gold:#d9a441; --gold-2:#f0c66d; --gold-ink:#3a2a08;
-    --card:#fdf8ec; --card-ink:#17323b; --card-dim:#6b7a72;
-    --teal:#2a9d8f; --red:#e4572e; --red-soft:#ff8a66;
-    --line:rgba(217,164,65,.45); --line-soft:rgba(247,241,227,.16);
-    --shadow:0 18px 44px rgba(0,0,0,.38);
+    /* Fixed dark palette, defined in this file only, so the page keeps the
+       same colors when embedded in EdCafe or any other platform regardless
+       of the viewer's system light/dark setting or host-page styles.
+       No prefers-color-scheme switching: dark everywhere, always. */
+    color-scheme:dark;
+    --bg:#08161d; --bg2:#0d212c; --panel:#13303f; --panel2:#0f2836;
+    --ink:#f5edd8; --ink-dim:#ccd9cd; --muted:#a9bfae;
+    --gold:#c98f2e; --gold-2:#e8bc57; --gold-ink:#1d1403;
+    --card:#fdf6e3; --card-ink:#17323b; --card-dim:#68796d;
+    --teal:#3ec6b2; --red:#ff7a52; --red-soft:#ffa183;
+    --line:rgba(232,188,87,.52); --line-soft:rgba(245,237,216,.17);
+    --shadow:0 18px 40px rgba(0,0,0,.48);
     --radius:18px;
     /* Chinese: Bpmf Huninn first; English: Nunito (no CJK glyphs, so Chinese falls through to Bpmf Huninn).
        If the webfont cannot load, Noto Sans TC / system fonts take over without breaking layout. */
     --font-main:"Nunito","Bpmf Huninn","Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,-apple-system,sans-serif;
   }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#e9e2d0; --bg2:#f4eedd; --panel:#fffaf0; --panel2:#f7efdb;
-      --ink:#17323b; --ink-dim:#3d545c; --muted:#6b7a72;
-      --gold:#b9822a; --gold-2:#d9a441; --gold-ink:#fffaf0;
-      --card:#ffffff; --card-ink:#17323b; --card-dim:#7a877e;
-      --line:rgba(185,130,42,.55); --line-soft:rgba(23,50,59,.14);
-      --shadow:0 18px 40px rgba(90,70,30,.18);
-    }
-  }
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{
+    -webkit-text-size-adjust:100%;
+    color-scheme:dark;
+    background-color:#08161d !important;
+    color:#f5edd8 !important;
+  }
   body{
-    margin:0; color:var(--ink);
+    margin:0; color:#f5edd8 !important;
+    background-color:#08161d !important;
     font-family:var(--font-main);
     background:
       radial-gradient(1100px 520px at 50% -140px, rgba(217,164,65,.22), transparent 62%),
@@ -50,7 +51,7 @@
   button,input,select{font:inherit}
   button{cursor:pointer}
   button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold-2);outline-offset:2px}
-  .app{max-width:1180px;margin:0 auto;padding:14px 16px 34px}
+  .app{max-width:1180px;margin:0 auto;padding:14px 16px 34px;color:#f5edd8}
   /* ---------- Bilingual helpers (Chinese first, English after / below) ---------- */
   .en-line{display:block;margin-top:6px;font-size:.86em;line-height:1.55;color:var(--muted);font-weight:600}
   .hero p.lead .en-line{font-size:16px;color:var(--muted)}
@@ -271,7 +272,7 @@
   .card.mine{outline:3px solid var(--gold);filter:saturate(1.05)}
   .card.mine .stamp{display:block;background:var(--gold);color:var(--gold-ink)}
   .card.rivals{opacity:.48;filter:grayscale(.75)}
-  .card.rivals .stamp{display:block;background:var(--red);color:#fff}
+  .card.rivals .stamp{display:block;background:#c7431f;color:#fff}
   .card.crossed{opacity:.34;filter:grayscale(.9)}
   .card.crossed .word{text-decoration:line-through}
   .card.shake{animation:shake .4s ease}
@@ -428,8 +429,8 @@
   }
   .vip-row.r1{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 16%,transparent)}
   .vip-row.r1 .rank{background:linear-gradient(180deg,var(--gold-2),var(--gold));color:var(--gold-ink);border-color:var(--gold);font-size:19px}
-  .vip-row.r2 .rank{background:color-mix(in srgb,#c7d2d8 55%,transparent);color:var(--ink);border-color:#aebfc6}
-  .vip-row.r3 .rank{background:color-mix(in srgb,#cd8a52 45%,transparent);color:var(--ink);border-color:#b97a45}
+  .vip-row.r2 .rank{background:color-mix(in srgb,#c7d2d8 78%,transparent);color:#17323b;border-color:#aebfc6}
+  .vip-row.r3 .rank{background:color-mix(in srgb,#cd8a52 72%,transparent);color:#2a1607;border-color:#b97a45}
   .vip-row .who{font-weight:900;line-height:1.35;overflow-wrap:anywhere}
   .vip-row .who small{display:block;color:var(--muted);font-weight:500;font-size:13px}
   .vip-row .pts{font-weight:900;font-size:21px;font-variant-numeric:tabular-nums;text-align:right}

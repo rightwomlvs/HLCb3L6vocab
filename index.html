@@ -466,6 +466,126 @@
     .report-actions{grid-template-columns:1fr}
   }
 
+
+  /* ---------- Floor 7: Ultimate Email Cloze ---------- */
+  [hidden]{display:none !important}
+  .cloze-panel{
+    border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);
+    background:
+      radial-gradient(700px 300px at 88% -60px, rgba(217,164,65,.26), transparent 60%),
+      linear-gradient(160deg,var(--panel),var(--panel2));
+    padding:28px 30px 24px;
+  }
+  .cloze-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .cloze-head .stage-tag{white-space:normal;text-align:center;line-height:1.45}
+  .cloze-progress{margin-left:auto;font-weight:900;color:var(--gold-2);font-variant-numeric:tabular-nums;font-size:17px}
+  .cloze-panel h2{margin:14px 0 4px;font-size:clamp(28px,5vw,42px);line-height:1.25}
+  .cloze-panel h2 small{display:block;font-family:Marcellus,serif;font-weight:400;font-size:14px;letter-spacing:.3em;color:var(--gold-2);margin-top:7px}
+  .cloze-steps{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 18px}
+  .cloze-steps div{border:1px solid var(--line-soft);border-radius:14px;padding:12px 15px;background:color-mix(in srgb,var(--bg) 26%,transparent);font-size:16px;line-height:1.6;color:var(--ink-dim)}
+  .cloze-steps b{color:var(--ink)}
+  .cloze-layout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+  .cloze-bank{
+    order:2;position:sticky;top:14px;border:1px solid var(--line-soft);border-radius:18px;
+    padding:16px;background:linear-gradient(165deg,var(--panel),var(--panel2));box-shadow:var(--shadow);
+  }
+  .cloze-bank h3{margin:0 0 4px;font-size:20px}
+  .cloze-bank p{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .cloze-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1.5px solid rgba(185,130,42,.55);border-radius:999px;cursor:grab;
+    background:linear-gradient(180deg,var(--card),color-mix(in srgb,var(--card) 88%,var(--gold) 12%));
+    color:var(--card-ink);font-weight:900;font-size:16.5px;padding:8px 14px;min-height:42px;
+    box-shadow:0 5px 14px rgba(0,0,0,.22);
+  }
+  .chip:active{cursor:grabbing}
+  .chip.selected{outline:3px solid var(--teal);outline-offset:1px;background:linear-gradient(180deg,#d8f3ec,#bfe9dd)}
+  .chip.used{opacity:.32;filter:grayscale(.9);text-decoration:line-through;cursor:default;box-shadow:none}
+  .chip:disabled{cursor:default}
+  .cloze-clear-all{width:100%;margin-top:14px;min-height:48px;font-size:16.5px}
+  .email-paper{
+    order:1;border-radius:18px;overflow:hidden;color:var(--card-ink);
+    background:linear-gradient(180deg,#fffdf4,var(--card));
+    box-shadow:0 14px 30px rgba(0,0,0,.3), inset 0 0 0 1px rgba(185,130,42,.4);
+  }
+  .email-head{background:#e9eef2;border-bottom:1px solid #cfd9de;padding:13px 20px;font-size:16px;line-height:1.65}
+  .email-head .newmsg{color:#33566b;font-weight:700;margin-bottom:7px}
+  .email-body{padding:20px 24px 24px;font-size:19px;line-height:2.05}
+  .email-body p{margin:0 0 18px}
+  .email-body p:last-child{margin-bottom:0}
+  .cloze-blank{
+    display:inline-flex;align-items:center;gap:4px;vertical-align:middle;max-width:100%;
+    border:1.5px dashed rgba(185,130,42,.75);border-radius:999px;padding:2px 5px 2px 8px;
+    background:rgba(217,164,65,.13);line-height:1.3;margin:2px 1px;
+    scroll-margin-top:37dvh;scroll-margin-bottom:200px; /* keep blanks clear of the sticky bank/actions */
+  }
+  .cloze-blank.filled{border-style:solid;background:rgba(62,198,178,.16)}
+  .cloze-blank.dragover{outline:3px solid var(--teal);outline-offset:1px}
+  .cloze-blank .bno{font-size:13px;font-weight:900;color:#8a5f16;white-space:nowrap}
+  .cloze-blank select{
+    font:inherit;font-size:16.5px;font-weight:800;color:var(--card-ink);
+    border:none;border-radius:999px;background:rgba(255,255,255,.82);
+    padding:5px 4px;max-width:min(13.5em,58vw);min-height:36px;cursor:pointer;scroll-margin-top:37dvh;scroll-margin-bottom:200px;
+  }
+  .cloze-blank select:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+  .blank-clear{
+    border:none;border-radius:50%;width:28px;height:28px;flex:none;display:grid;place-items:center;
+    background:rgba(199,67,31,.14);color:#a83a1c;font-weight:900;font-size:15px;line-height:1;padding:0;
+  }
+  .blank-clear[hidden]{display:none !important}
+  .cloze-actions{
+    position:sticky;bottom:10px;z-index:6;margin-top:16px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    border:1px solid var(--line);border-radius:17px;padding:13px 16px;
+    padding-bottom:max(13px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+    background:color-mix(in srgb,var(--panel2) 94%,transparent);box-shadow:var(--shadow);
+  }
+  .cloze-actions .remain{font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+  .cloze-actions .btn{margin-left:auto;min-width:min(340px,100%)}
+  .cloze-actions .btn:disabled{opacity:.5;cursor:default}
+  .verify-score{
+    border:1.5px solid var(--gold);border-radius:16px;padding:15px 18px;margin:4px 0 16px;
+    background:color-mix(in srgb,var(--gold) 13%,transparent);font-size:18px;line-height:1.65;font-weight:700;
+  }
+  .verify-score b{color:var(--gold-2);font-size:1.25em}
+  .verify-seg-title{font-size:21px;font-weight:900;margin:0 0 10px}
+  .verify-listen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .verify-text{
+    border-radius:18px;padding:20px 24px;color:var(--card-ink);font-size:20px;line-height:1.95;
+    background:linear-gradient(180deg,#fffdf4,var(--card));
+    box-shadow:inset 0 0 0 1px rgba(185,130,42,.4);
+  }
+  .verify-text .ans{font-weight:900;border-radius:6px;padding:1px 5px;white-space:nowrap}
+  .verify-text .ans.ok{background:rgba(30,140,90,.18);color:#0d5c38;box-shadow:inset 0 -3px 0 #1e8c5a}
+  .verify-text .ans.bad{background:rgba(199,67,31,.16);color:#93300f;box-shadow:inset 0 -3px 0 #c7431f}
+  .verify-text .ans sup{font-size:.58em;margin-left:2px}
+  .verify-list{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .verify-list li{
+    border:1px solid var(--line-soft);border-radius:13px;padding:10px 15px;font-size:16.5px;line-height:1.6;
+    background:color-mix(in srgb,var(--bg) 24%,transparent);
+  }
+  .verify-list .mark-ok{color:var(--teal);font-weight:900}
+  .verify-list .mark-bad{color:var(--red-soft);font-weight:900}
+  .verify-list .yours{color:var(--red-soft);text-decoration:line-through}
+  .verify-list .right{color:var(--gold-2);font-weight:900}
+  .verify-nav{display:flex;gap:11px;flex-wrap:wrap;margin-top:18px}
+  .verify-nav .btn{flex:1;min-width:min(260px,100%)}
+  @media (max-width:860px){
+    .cloze-layout{grid-template-columns:1fr}
+    .cloze-bank{order:1;top:8px;z-index:5;max-height:34dvh;overflow:auto}
+    .email-paper{order:2}
+    .cloze-steps{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .cloze-panel{padding:20px 15px 18px;border-radius:20px}
+    .email-body{padding:16px 15px 18px;font-size:17.5px;line-height:2}
+    .email-head{padding:11px 15px;font-size:15px}
+    .chip{font-size:15px;padding:7px 11px;min-height:40px}
+    .cloze-blank select{font-size:15.5px;max-width:52vw}
+    .verify-text{padding:16px 15px;font-size:18px}
+    .cloze-actions .btn{margin-left:0;width:100%}
+  }
+
   @media (max-width:860px){
     .hero-grid{grid-template-columns:1fr}
     .checkin{border-left:none;border-top:1px solid var(--line-soft)}
@@ -518,14 +638,14 @@
         <div class="hero-main">
           <div class="lesson">翰林 Hanlin III · LESSON 6 · GETTING PAID TO STAY AT HOTELS</div>
           <h1 id="game-title">L6 單字闖關挑戰<span class="en">VOCABULARY KARUTA CHALLENGE</span></h1>
-          <p class="lead">飯店大廳的桌面上攤著 8 張房卡，線索會逐字出現——搶在對手之前，拍下正確的那一張！六個樓層、六種線索，21 個本課單字與片語全在裡面。<span class="en-line">Eight room cards are spread on the lobby table and the clue appears word by word — grab the right card before your rival does! Six floors, six kinds of clues, and all 21 words and phrases from this lesson.</span></p>
+          <p class="lead">飯店大廳的桌面上攤著 8 張房卡，線索會逐字出現——搶在對手之前，拍下正確的那一張！前六層搶牌，第七層是終極挑戰 EMAIL CLOZE——用 21 個本課單字與片語完成 Kiri 的 email，再用聽的逐段核對答案。<span class="en-line">Eight room cards are spread on the lobby table and the clue appears word by word — grab the right card before your rival does! Grab cards on the first six floors, then take the Floor 7 ultimate challenge, EMAIL CLOZE — complete Kiri’s email with all 21 words and phrases, then listen and check your answers segment by segment.</span></p>
           <ul class="rules">
             <li><b>10 秒搶牌<small>GRAB IN 10 SECONDS</small></b><span>對手進度條跑滿前選卡；越快答對，分數越高（100–200 分）。<span class="en-line">Pick a card before the rival bar fills. The faster you answer, the more points you get (100–200).</span></span></li>
             <li><b>每關 6 題<small>6 QUESTIONS PER FLOOR</small></b><span>桌面 8 張卡：6 張目標＋2 張干擾。答錯或逾時，該牌歸對手。<span class="en-line">8 cards on the table: 6 targets + 2 decoys. Answer wrong or run out of time, and the rival takes the card.</span></span></li>
-            <li><b>搶到 3 張晉級<small>GRAB 3 TO LEVEL UP</small></b><span>每關至少取得 3 張才能上樓；不到 3 張，本場結束結算。<span class="en-line">Get at least 3 cards on each floor to go up. Fewer than 3 ends the run at check-out.</span></span></li>
+            <li><b>搶到 3 張晉級<small>GRAB 3 TO LEVEL UP</small></b><span>每關至少取得 3 張才能上樓；不到 3 張，本場結束結算。通過 6F 後上 7F 終極挑戰：21 格 Email 完形，不計時。<span class="en-line">Get at least 3 cards on each floor to go up. Fewer than 3 ends the run at check-out. Clear 6F to reach the Floor 7 ultimate challenge: a 21-blank email cloze with no timer.</span></span></li>
           </ul>
           <div class="stagemap">
-            <h2>六個樓層 · SIX FLOORS</h2>
+            <h2>七個樓層 · SEVEN FLOORS</h2>
             <ol id="stage-list"></ol>
           </div>
         </div>
@@ -601,6 +721,63 @@
     <p class="keyhint">投影／鍵盤操作：按數字鍵 1–8 搶牌　·　Press 1–8 to grab a card</p>
   </section>
 
+
+  <!-- ============ FLOOR 7: ULTIMATE EMAIL CLOZE ============ -->
+  <section class="screen" id="screen-cloze">
+    <div class="cloze-panel">
+      <div class="cloze-head">
+        <span class="stage-tag">第 7 關 · 終極挑戰 · Floor 7 · Ultimate Challenge</span>
+        <span class="cloze-progress" id="cloze-progress" aria-live="polite">已填 0 / 21 格 · 0/21 filled</span>
+      </div>
+      <h2>EMAIL CLOZE｜完成 Kiri 的 email<small>COMPLETE KIRI’S EMAIL</small></h2>
+      <div class="cloze-steps">
+        <div><b>第一步 Step 1：填完段落。</b>把 21 張字卡拖到空格，或點字卡再點空格；每格也有下拉選單。每個字只能用一次，用過的字卡會變灰，填錯可以按 ✕ 清除重選。不計時，慢慢想。<span class="en-line">Drag each of the 21 word cards into a blank, or tap a card and then tap a blank. Every blank also has a drop-down menu. Use each word once — used cards turn gray, and ✕ clears a blank so you can choose again. No timer.</span></div>
+        <div><b>第二步 Step 2：聽力確核。</b>21 格填滿才能送出檢查；送出後不能再改。接著逐段聽朗讀，對照每段的正確答案與對錯，確認完一段再進下一段。<span class="en-line">Fill all 21 blanks to submit — answers lock after that. Then listen to the email segment by segment, compare the correct answers with yours, and confirm each segment before moving on.</span></div>
+      </div>
+
+      <div id="cloze-fill">
+        <div class="cloze-layout">
+          <aside class="cloze-bank" aria-label="字卡區 Word bank">
+            <h3>字卡 Word Bank · 21 字</h3>
+            <p>拖拉字卡到空格，或點選字卡（變綠）再點空格。灰色＝已用過。<span class="en-line">Drag a card into a blank, or tap a card (it turns green) and then tap a blank. Gray = already used.</span></p>
+            <div class="cloze-chips" id="cloze-chips"></div>
+            <button class="btn btn-ghost cloze-clear-all" id="btn-cloze-clear" type="button">清除全部重填<small>CLEAR ALL</small></button>
+          </aside>
+          <article class="email-paper" aria-label="Kiri 的 email，21 個空格 Kiri’s email with 21 blanks">
+            <div class="email-head">
+              <div class="newmsg">✉ New Message — Kiri’s Email Home</div>
+              <div><b>To:</b> sarah.kiwi@unlockmail.ue</div>
+              <div><b>Subject:</b> My Dream Job Application: Hotel Tester!</div>
+            </div>
+            <div class="email-body" id="cloze-email"></div>
+          </article>
+        </div>
+        <div class="cloze-actions">
+          <span class="remain" id="cloze-remain" aria-live="polite">還剩 21 格 · 21 blanks left</span>
+          <button class="btn btn-primary" id="btn-cloze-submit" type="button" disabled>填滿 21 格才能送出檢查<small>FILL ALL 21 BLANKS TO SUBMIT</small></button>
+        </div>
+      </div>
+
+      <div id="cloze-verify" hidden>
+        <div class="verify-score" id="verify-score" aria-live="polite"></div>
+        <p class="verify-seg-title" id="verify-seg-title"></p>
+        <div class="verify-listen">
+          <button class="replay-btn" id="btn-verify-play" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+            聽這一段 Listen
+          </button>
+          <button class="replay-btn alt" id="btn-verify-slow" type="button">慢速重播 Slow replay</button>
+        </div>
+        <div class="verify-text" id="verify-text"></div>
+        <ul class="verify-list" id="verify-list"></ul>
+        <div class="verify-nav">
+          <button class="btn btn-ghost" id="btn-verify-prev" type="button">上一段<small>PREVIOUS SEGMENT</small></button>
+          <button class="btn btn-primary" id="btn-verify-next" type="button">我核對好了，下一段<small>CHECKED · NEXT SEGMENT</small></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ============ RESULT ============ -->
   <section class="screen" id="screen-result">
     <div class="result">
@@ -609,15 +786,15 @@
       <div class="statgrid">
         <div><small>總分 TOTAL</small><strong id="stat-score">0</strong></div>
         <div><small>到達樓層 FLOOR</small><strong id="stat-stage">—</strong></div>
-        <div><small>搶到的牌 CARDS</small><strong id="stat-cards">0</strong></div>
+        <div><small>答對 CORRECT</small><strong id="stat-cards">0</strong></div>
         <div><small>答對率 ACCURACY</small><strong id="stat-acc">—</strong></div>
       </div>
 
       <div class="codebox reportbox">
         <h3>試住員退房報告<span class="en">HOTEL TESTER CHECK-OUT REPORT</span></h3>
-        <p>退房前看你的報告：每層樓的搶牌數與分數、VIP 門檻進度都在下面，直接在畫面上看，不會下載到這台裝置。想留存複習，就填 email 收報告，再對照下方待複習清單練。<span class="en-line">See your report before check-out: cards grabbed and score on every floor, plus your VIP-line progress, are below, right on screen — nothing is downloaded to this device. To keep it for review, add your email to receive the report, then practice with the list underneath.</span></p>
+        <p>退房前看你的報告：每層樓的成績與分數（7F 是 Email 完形答對格數）、VIP 門檻進度都在下面，直接在畫面上看，不會下載到這台裝置。想留存複習，就填 email 收報告，再對照下方待複習清單練。<span class="en-line">See your report before check-out: your result and score on every floor (Floor 7 shows correct email-cloze blanks), plus your VIP-line progress, are below, right on screen — nothing is downloaded to this device. To keep it for review, add your email to receive the report, then practice with the list underneath.</span></p>
         <div class="stage-report" id="stage-report"></div>
-        <p class="vip-explain">每層樓 <b>900 分</b>是 VIP 線（VIP line）：達到就拿到該層 VIP 徽章。全班各關前十名 VIP 就掛在下面「VIP 榮譽牆」，送出成績後重新整理榜單，看看你有沒有上牆！<span class="en-line">900 points on a floor is the VIP line: reach it to earn that floor’s VIP badge. The class Top 10 VIP for each floor hang on the VIP wall below — after sending your score, refresh the board and see if you’re on the wall!</span></p>
+        <p class="vip-explain">每層樓 <b>900 分</b>是 VIP 線（VIP line）：達到就拿到該層 VIP 徽章。7F 每格 50 分，答對 18 格就達 VIP 線；答對 14 格以上登頂。全班各關前十名 VIP 就掛在下面「VIP 榮譽牆」，送出成績後重新整理榜單，看看你有沒有上牆！<span class="en-line">900 points on a floor is the VIP line: reach it to earn that floor’s VIP badge. On Floor 7 each blank is 50 points — 18 correct reaches the VIP line, and 14 or more clears the top floor. The class Top 10 VIP for each floor hang on the VIP wall below — after sending your score, refresh the board and see if you’re on the wall!</span></p>
 
         <div class="field email-field">
           <label for="input-email">電子信箱 Email <span>選填 Optional — 想收到個別退房報告再填，不填就不寄 · Fill it in only if you want your individual report emailed to you</span></label>
@@ -777,10 +954,32 @@ var STAGES = [
   descEn:"The clue is an opposite or contrasting idea — grab the card that means the OPPOSITE of the clue. Do not grab the clue itself!", clueKind:"反義／對比線索 · OPPOSITE"},
  {zh:"搭配詞搶答", en:"COLLOCATION CLASH", short:"Collocation", desc:"線索是常見搭配詞，空格處就是答案。meet a deadline、make a comment 這種組合要整組記。",
   descEn:"The clue is a common collocation and the blank is the answer. Learn chunks like meet a deadline and make a comment as a set.", clueKind:"搭配詞線索 · COLLOCATION"},
- {zh:"句子完形", en:"SENTENCE FINALE", short:"Sentence", desc:"最後一層樓：讀完整句情境，選出最適合填入空格的單字。搶到 3 張就登頂！",
-  descEn:"Top floor: read the whole sentence and choose the word that fits the blank. Grab 3 cards to reach the top!", clueKind:"句子完形 · COMPLETE THE SENTENCE"}
+ {zh:"句子完形", en:"SENTENCE CLOZE", short:"Sentence", desc:"讀完整句情境，選出最適合填入空格的單字。搶到 3 張，就能上七樓終極挑戰！",
+  descEn:"Read the whole sentence and choose the word that fits the blank. Grab 3 cards to reach the Floor 7 ultimate challenge!", clueKind:"句子完形 · COMPLETE THE SENTENCE"},
+ {zh:"終極挑戰", en:"ULTIMATE EMAIL CLOZE", short:"Email Cloze", desc:"七樓終極挑戰 EMAIL CLOZE：用 21 個本課單字與片語完成 Kiri 的 email（每字用一次，不計時），再逐段聽朗讀核對答案。每格 50 分，答對 14 格以上登頂，18 格達 VIP 線。",
+  descEn:"Floor 7 ultimate challenge, EMAIL CLOZE: complete Kiri’s email with all 21 words and phrases (each used once, no timer), then listen segment by segment to check your answers. 50 points per blank — 14 or more correct clears the top floor, 18 reaches the VIP line.", clueKind:"EMAIL 完形 · EMAIL CLOZE"}
 ];
 var TRAINING_KINDS = [0,2,4,5,0,4]; /* clue types rotated in review drill */
+/* Floor 7 EMAIL CLOZE: Kiri's email, 21 blanks, each lesson word used once.
+   Answers in blank order 1-21 (word ids); segments = the email's paragraphs,
+   verified one by one with TTS after submitting. "Mom" in American spelling. */
+var CLOZE_ANSWERS = ["professional","fantastic","attractive","advantage","downside",
+  "explore","try-out","fancy","comment","opinion","consider","go-into-detail","effort",
+  "bear","challenging","cope-with","deadline","requirement","fit","on-the-move","low-profile"];
+var CLOZE_SEGMENTS = [
+  {greeting:"Hi Mom,", parts:["I found a posting for a ",0," hotel tester. It sounds ",1,
+    ", but the job is not as ",2," as many people think. One ",3,
+    " is getting paid to write reviews. On the other hand, the job has its ",4,"."]},
+  {parts:["The job lets me ",5," new places and ",6," all the hotel services. I even get to sleep in a ",7,
+    " room. I must give fair ",8,"s, not just personal ",9,"s. I need to ",10,
+    " different customers’ needs and ",11," from check-in to check-out. It takes a lot of ",12,"."]},
+  {parts:["Traveling alone for days is hard to ",13,", and writing reports can be ",14,
+    ". I also need to know how to ",15," being alone and meeting tight ",16,"s."]},
+  {parts:["The ",17,"s include being physically ",18,", always being ",19,
+    ", and having to ",20," on social media."], signoff:["Love,","Kiri"]}
+];
+var CLOZE_POINTS = 50, CLOZE_PASS = 14; /* 21 blanks: max 1050, VIP line 900 = 18 correct */
+
 var QUESTION_MS = 10000, PER_STAGE = 6, TABLE_SIZE = 8, PASS = 3;
 /* Teacher's Apps Script web-app URL (deployed by the teacher): receives the
    check-out result, including the optional student email and per-stage scores,
@@ -834,9 +1033,9 @@ $("sound-toggle").addEventListener("click", function(){
 
 /* ================= Speech ================= */
 var currentSpeech = "", currentSpeechLabel = "";
-function speak(text, rate){
+function speak(text, rate, errMsg){
   currentSpeech = text;
-  if(!("speechSynthesis" in window)){ toast("這個瀏覽器不支援語音，請按「看文字線索」。This browser can’t play speech — tap “Show text clue”."); return; }
+  if(!("speechSynthesis" in window)){ toast(errMsg || "這個瀏覽器不支援語音，請按「看文字線索」。This browser can’t play speech — tap “Show text clue”."); return; }
   try{
     speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
@@ -851,7 +1050,7 @@ function speak(text, rate){
     u.onstart = function(){ eq.classList.add("playing"); };
     u.onend = u.onerror = function(){ eq.classList.remove("playing"); };
     speechSynthesis.speak(u);
-  }catch(e){ toast("語音播放失敗，請按「看文字線索」。Speech failed — tap “Show text clue”."); }
+  }catch(e){ toast(errMsg || "語音播放失敗，請按「看文字線索」。Speech failed — tap “Show text clue”."); }
 }
 function stopSpeak(){ try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} $("eq").classList.remove("playing"); }
 if("speechSynthesis" in window){ speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function(){ speechSynthesis.getVoices(); }; }
@@ -874,7 +1073,8 @@ var state = {
   sheetSending:false, sheetSent:false, sheetArmPractice:false,
   sheetConfirmed:false, sheetUnverified:false, submissionId:"",
   sheetSentEmail:"", emailReportSending:false, emailReportSentTo:[],
-  stageScores:[], stageStartScore:0, finishedAt:""
+  stageScores:[], stageStartScore:0, finishedAt:"",
+  cloze:null /* Floor 7: {fill:[], order:[], selected:"", armed:false, submitted:false, correct:0, seg:0} */
 };
 
 function clueFor(stageIdx, word, qIdx){
@@ -894,7 +1094,7 @@ function clueFor(stageIdx, word, qIdx){
 
 /* ================= Screens / HUD ================= */
 function showScreen(name){
-  ["start","game","result"].forEach(function(n){
+  ["start","game","cloze","result"].forEach(function(n){
     $("screen-"+n).classList.toggle("active", n===name);
   });
   window.scrollTo(0,0);
@@ -933,7 +1133,7 @@ function resetRun(mode){
   state.mode = mode; state.stage = 0; state.score = 0; state.q = 0;
   state.takenStage = 0; state.takenTotal = 0; state.answered = 0; state.correctTotal = 0;
   state.missed = []; state.finished = false; state.reachedStage = 0; state.clearedAll = false;
-  state.stageScores = []; state.stageStartScore = 0; state.finishedAt = "";
+  state.stageScores = []; state.stageStartScore = 0; state.finishedAt = ""; state.cloze = null;
   var em = $("input-email"); if(em) em.value = ""; /* don't carry one student's email into the next run */
   state.locked = true;
 }
@@ -979,8 +1179,18 @@ function startTraining(demo){
 function stageIntro(i){
   state.stage = i; state.reachedStage = Math.max(state.reachedStage, i+1);
   renderFloors();
+  if(i === STAGES.length - 1){ /* Floor 7: email cloze, not a card-grab stage */
+    showOverlay({
+      floor:"第 7 樓 · FLOOR 7 / 7 · 終極挑戰 ULTIMATE CHALLENGE",
+      title:"第 7 關 · " + STAGES[i].zh, en:STAGES[i].en,
+      desc:STAGES[i].desc + "第一步先拖拉字卡或用下拉選單完成段落，送出後再用聽的逐段確核答案。",
+      descEn:STAGES[i].descEn + " Step 1: drag the word cards (or use the drop-down menus) to complete the email. Step 2: after submitting, listen and check your answers segment by segment.",
+      actions:[{label:"開始終極挑戰<small>START THE ULTIMATE CHALLENGE</small>", primary:true, fn:function(){ beginCloze(); }}]
+    });
+    return;
+  }
   showOverlay({
-    floor:"第 " + (i+1) + " 樓 · FLOOR " + (i+1) + " / 6", title:"第 " + (i+1) + " 關 · " + STAGES[i].zh, en:STAGES[i].en,
+    floor:"第 " + (i+1) + " 樓 · FLOOR " + (i+1) + " / 7", title:"第 " + (i+1) + " 關 · " + STAGES[i].zh, en:STAGES[i].en,
     desc:STAGES[i].desc + "（本關 6 題，搶到 " + PASS + " 張晉級。）",
     descEn:STAGES[i].descEn + " (6 questions — grab " + PASS + " cards to level up.)",
     actions:[{label:"開始本關<small>START THIS FLOOR</small>", primary:true, fn:function(){ beginStage(sample(WORDS, PER_STAGE)); }}]
@@ -1196,8 +1406,8 @@ function stageEnd(){
     showOverlay({
       floor:"頂樓 · TOP FLOOR", title:"登頂！全關通過", en:"CHAMPION",
       stat: state.score + " <small>分 pts</small>",
-      desc:"六個樓層全部通過，搶到 " + state.takenTotal + " 張牌。櫃檯退房，領你的試住員退房報告！",
-      descEn:"All six floors cleared with " + state.takenTotal + " cards grabbed. Check out at the front desk and pick up your Hotel Tester Check-out Report!",
+      desc:"七個樓層全部通過，搶牌與填空共答對 " + state.takenTotal + " 題。櫃檯退房，領你的試住員退房報告！",
+      descEn:"All seven floors cleared with " + state.takenTotal + " correct answers. Check out at the front desk and pick up your Hotel Tester Check-out Report!",
       actions:[{label:"櫃檯結算<small>CHECK-OUT</small>", primary:true, fn:function(){ finishRun(true); }}]
     });
   }else{
@@ -1211,6 +1421,305 @@ function stageEnd(){
   }
   renderFloors();
 }
+
+
+/* ================= Floor 7: Ultimate Email Cloze =================
+   Step 1: drag word cards into the 21 blanks (tap-to-place on touch, plus a
+   drop-down in every blank as backup). Each word is used once; used cards
+   turn gray and blanks can be cleared and refilled. All 21 must be filled
+   to submit, then answers lock and are scored (50 pts per blank).
+   Step 2: listen segment by segment (American English TTS, slow replay),
+   compare correct answers and right/wrong marks, confirm each segment. */
+function beginCloze(){
+  hideOverlay(); stopTimer(); stopSpeak();
+  state.stage = STAGES.length - 1;
+  state.reachedStage = Math.max(state.reachedStage, STAGES.length);
+  state.stageStartScore = state.score;
+  state.takenStage = 0; state.locked = true;
+  state.cloze = {
+    fill: CLOZE_ANSWERS.map(function(){ return ""; }),
+    order: shuffle(WORDS.map(function(x){ return x.id; })),
+    selected: "", armed: false, submitted: false, correct: 0, seg: 0
+  };
+  $("cloze-fill").hidden = false;
+  $("cloze-verify").hidden = true;
+  renderClozeFill();
+  renderFloors();
+  showScreen("cloze");
+}
+function clozeBlankHtml(i){
+  var opts = "<option value=''>— 選字 Choose —</option>" +
+    WORDS.slice().sort(function(a,b){ return a.w.localeCompare(b.w); }).map(function(x){
+      return "<option value='" + x.id + "'>" + esc(x.w) + "</option>";
+    }).join("");
+  return "<span class='cloze-blank' data-blank='" + i + "'>" +
+    "<span class='bno'>(" + (i+1) + ")</span>" +
+    "<select data-blank-select='" + i + "' aria-label='第 " + (i+1) + " 格 Blank " + (i+1) + "，選擇單字 choose a word'>" + opts + "</select>" +
+    "<button type='button' class='blank-clear' data-clear='" + i + "' hidden aria-label='清除第 " + (i+1) + " 格 Clear blank " + (i+1) + "'>✕</button>" +
+    "</span>";
+}
+function renderClozeFill(){
+  $("cloze-chips").innerHTML = state.cloze.order.map(function(id){
+    return "<button type='button' class='chip' draggable='true' data-chip='" + id + "'>" +
+      esc(BY_ID[id].w) + "</button>";
+  }).join("");
+  $("cloze-email").innerHTML = CLOZE_SEGMENTS.map(function(seg){
+    var html = "";
+    if(seg.greeting) html += "<p>" + esc(seg.greeting) + "</p>";
+    html += "<p>" + seg.parts.map(function(part){
+      return typeof part === "number" ? clozeBlankHtml(part) : esc(part);
+    }).join("") + "</p>";
+    if(seg.signoff) html += "<p>" + esc(seg.signoff[0]) + "<br><b>" + esc(seg.signoff[1]) + "</b></p>";
+    return html;
+  }).join("");
+  refreshClozeUI();
+}
+function refreshClozeUI(){
+  var c = state.cloze; if(!c) return;
+  var filled = c.fill.filter(function(x){ return x; }).length;
+  $("cloze-progress").textContent = c.submitted
+    ? "答對 " + c.correct + " / 21 格 · " + c.correct + "/21 correct"
+    : "已填 " + filled + " / 21 格 · " + filled + "/21 filled";
+  $("cloze-remain").textContent = filled >= 21
+    ? "21 格全填滿了，檢查一遍再送出！All 21 filled — give it one last check!"
+    : "還剩 " + (21 - filled) + " 格 · " + (21 - filled) + " blank(s) left";
+  Array.prototype.forEach.call($("cloze-chips").querySelectorAll("[data-chip]"), function(chip){
+    var id = chip.getAttribute("data-chip");
+    var used = c.fill.indexOf(id) >= 0;
+    chip.classList.toggle("used", used);
+    chip.classList.toggle("selected", c.selected === id && !used);
+    chip.disabled = used || c.submitted;
+    chip.draggable = !used && !c.submitted;
+    chip.setAttribute("aria-pressed", c.selected === id && !used ? "true" : "false");
+  });
+  Array.prototype.forEach.call($("cloze-email").querySelectorAll("[data-blank]"), function(blank){
+    var i = Number(blank.getAttribute("data-blank"));
+    var sel = blank.querySelector("select");
+    blank.classList.toggle("filled", !!c.fill[i]);
+    if(sel.value !== c.fill[i]) sel.value = c.fill[i];
+    Array.prototype.forEach.call(sel.options, function(opt){
+      opt.disabled = !!opt.value && opt.value !== c.fill[i] && c.fill.indexOf(opt.value) >= 0;
+    });
+    blank.querySelector("[data-clear]").hidden = !c.fill[i] || c.submitted;
+  });
+  var btn = $("btn-cloze-submit");
+  btn.disabled = filled < 21 || c.submitted;
+  btn.innerHTML = c.armed
+    ? "確定送出？開始聽力確核<small>TAP AGAIN TO CONFIRM · THEN LISTEN &amp; CHECK</small>"
+    : filled >= 21
+      ? "送出檢查（送出後不能改）<small>SUBMIT · ANSWERS LOCK AFTER SUBMITTING</small>"
+      : "填滿 21 格才能送出檢查<small>FILL ALL 21 BLANKS TO SUBMIT</small>";
+}
+function assignCloze(i, id){
+  var c = state.cloze;
+  if(!c || c.submitted || !BY_ID[id]) return;
+  var other = c.fill.indexOf(id);
+  if(other >= 0 && other !== i) c.fill[other] = ""; /* a word lives in one blank only */
+  c.fill[i] = id; c.selected = ""; c.armed = false;
+  refreshClozeUI();
+}
+function clearClozeBlank(i){
+  var c = state.cloze;
+  if(!c || c.submitted) return;
+  c.fill[i] = ""; c.armed = false;
+  refreshClozeUI();
+}
+function submitCloze(){
+  var c = state.cloze;
+  if(!c || c.submitted) return;
+  if(c.fill.some(function(x){ return !x; })) return;
+  if(!c.armed){ /* one tap to arm, second to lock: no accidental submits */
+    c.armed = true; refreshClozeUI();
+    toast("送出後答案就鎖定，不能再改。再按一次確定送出。Answers lock after submitting — tap again to confirm.");
+    return;
+  }
+  c.submitted = true; c.armed = false; c.selected = "";
+  c.correct = 0;
+  CLOZE_ANSWERS.forEach(function(id, i){
+    if(c.fill[i] === id) c.correct++;
+    else { state.missed.push(id); addWrong(id); }
+  });
+  var pts = c.correct * CLOZE_POINTS;
+  state.score += pts;
+  state.takenStage = c.correct;
+  state.takenTotal += c.correct;
+  state.correctTotal += c.correct;
+  state.answered += CLOZE_ANSWERS.length;
+  state.stageScores.push({
+    stage: 7, name: STAGES[6].zh, en: STAGES[6].en, score: pts,
+    taken: c.correct, answered: CLOZE_ANSWERS.length,
+    passed: c.correct >= CLOZE_PASS, unit: "格 blanks"
+  });
+  renderFloors(); refreshClozeUI();
+  var hint = c.correct >= 18
+    ? "答對 18 格以上，達到 7F VIP 線（900 分）！★ You reached the Floor 7 VIP line (900 pts)!"
+    : c.correct >= CLOZE_PASS
+      ? "答對 " + CLOZE_PASS + " 格以上，登頂門檻達成！You cleared the top-floor line (" + CLOZE_PASS + " correct)!"
+      : "離登頂門檻（答對 " + CLOZE_PASS + " 格）還差 " + (CLOZE_PASS - c.correct) + " 格，聽完確核，把錯的字記進待複習清單。You were " + (CLOZE_PASS - c.correct) + " blank(s) from the top-floor line — listen, check, and review the missed words.";
+  $("verify-score").innerHTML = "第 7 關答對 <b>" + c.correct + " / 21</b> 格，得 <b>" + pts +
+    " 分</b>（每格 50 分），目前總分 <b>" + state.score + " 分</b>。" + esc(hint) +
+    "<span class='en-line'>Floor 7: " + c.correct + "/21 correct for " + pts +
+    " pts (50 per blank); total score " + state.score + " pts. Now listen segment by segment: " +
+    "green = correct, red = the correct answer for a blank you missed. Confirm each segment before moving on.</span>";
+  $("cloze-fill").hidden = true;
+  $("cloze-verify").hidden = false;
+  c.seg = 0;
+  if(c.correct >= CLOZE_PASS) sndClear(); else sndGood();
+  renderVerifySeg(true);
+  window.scrollTo(0,0);
+}
+function clozeSegmentBlanks(seg){
+  return seg.parts.filter(function(part){ return typeof part === "number"; });
+}
+function clozeSegmentSpeech(seg){
+  var text = (seg.greeting ? seg.greeting + " " : "") + seg.parts.map(function(part){
+    return typeof part === "number" ? BY_ID[CLOZE_ANSWERS[part]].w : part;
+  }).join("");
+  if(seg.signoff) text += " " + seg.signoff[0] + " " + seg.signoff[1] + ".";
+  return text;
+}
+function speakVerifySegment(rate){
+  var seg = CLOZE_SEGMENTS[state.cloze.seg];
+  speak(clozeSegmentSpeech(seg), rate,
+    "這個瀏覽器不支援語音，請直接看畫面上的正確答案核對。This browser can’t play speech — check the correct answers on screen.");
+}
+function renderVerifySeg(autoplay){
+  var c = state.cloze, seg = CLOZE_SEGMENTS[c.seg];
+  var blanks = clozeSegmentBlanks(seg);
+  $("verify-seg-title").textContent = "聽力確核 · 第 " + (c.seg+1) + " 段 / 共 " + CLOZE_SEGMENTS.length +
+    " 段（空格 " + (blanks[0]+1) + "–" + (blanks[blanks.length-1]+1) + "）· Segment " +
+    (c.seg+1) + " of " + CLOZE_SEGMENTS.length + " (blanks " + (blanks[0]+1) + "–" + (blanks[blanks.length-1]+1) + ")";
+  var html = "";
+  if(seg.greeting) html += esc(seg.greeting) + "<br>";
+  html += seg.parts.map(function(part){
+    if(typeof part !== "number") return esc(part);
+    var ok = c.fill[part] === CLOZE_ANSWERS[part];
+    return "<span class='ans " + (ok ? "ok" : "bad") + "'>" + esc(BY_ID[CLOZE_ANSWERS[part]].w) +
+      "<sup>(" + (part+1) + ")" + (ok ? "✓" : "✗") + "</sup></span>";
+  }).join("");
+  if(seg.signoff) html += "<br>" + esc(seg.signoff[0]) + "<br><b>" + esc(seg.signoff[1]) + "</b>";
+  $("verify-text").innerHTML = html;
+  $("verify-list").innerHTML = blanks.map(function(i){
+    var word = BY_ID[CLOZE_ANSWERS[i]];
+    if(c.fill[i] === CLOZE_ANSWERS[i]){
+      return "<li><span class='mark-ok'>(" + (i+1) + ") ✓ 答對 Correct</span>　" +
+        "<span class='right'>" + esc(word.w) + "</span>（" + esc(word.pos) + "）" + esc(word.zh) + "</li>";
+    }
+    return "<li><span class='mark-bad'>(" + (i+1) + ") ✗ 答錯 Missed</span>　你填 You wrote " +
+      "<span class='yours'>" + esc(BY_ID[c.fill[i]].w) + "</span> → 正解 Correct answer " +
+      "<span class='right'>" + esc(word.w) + "</span>（" + esc(word.pos) + "）" + esc(word.zh) +
+      "<span class='en-line'>" + esc(word.def) + (word.note ? "　·　" + esc(word.note) : "") + "</span></li>";
+  }).join("");
+  var prev = $("btn-verify-prev");
+  prev.disabled = c.seg === 0;
+  prev.style.opacity = c.seg === 0 ? ".45" : "";
+  $("btn-verify-next").innerHTML = c.seg >= CLOZE_SEGMENTS.length - 1
+    ? "完成確核，看退房報告<small>DONE CHECKING · CHECK-OUT REPORT</small>"
+    : "我核對好了，下一段<small>CHECKED · NEXT SEGMENT</small>";
+  if(autoplay) setTimeout(function(){ if(state.cloze && state.cloze.submitted) speakVerifySegment(0.88); }, 250);
+}
+function clozeEnd(){
+  stopSpeak();
+  var c = state.cloze;
+  var passed = c.correct >= CLOZE_PASS;
+  if(passed){ state.clearedAll = true; sndClear(); confetti(); }
+  showOverlay(passed ? {
+    floor:"頂樓 · TOP FLOOR", title:"登頂！七關全通過", en:"CHAMPION",
+    stat: state.score + " <small>分 pts</small>",
+    desc:"七樓終極挑戰答對 " + c.correct + " / 21 格，七個樓層全部通過，搶牌與填空共答對 " +
+      state.takenTotal + " 題。櫃檯退房，領你的試住員退房報告！",
+    descEn:"Floor 7 ultimate challenge: " + c.correct + "/21 correct. All seven floors cleared with " +
+      state.takenTotal + " correct answers. Check out at the front desk and pick up your Hotel Tester Check-out Report!",
+    actions:[{label:"櫃檯結算<small>CHECK-OUT</small>", primary:true, fn:function(){ finishRun(true); }}]
+  } : {
+    floor:"第 7 樓 · FLOOR 7", title:"終極挑戰未登頂", en:"SO CLOSE",
+    stat: c.correct + " <small>/ 21 格 blanks</small>",
+    desc:"七樓答對 " + c.correct + " 格，離登頂門檻（" + CLOZE_PASS + " 格）還差 " +
+      (CLOZE_PASS - c.correct) + " 格，總分 " + state.score +
+      "。先看退房報告與待複習清單，練完錯題再來挑戰！",
+    descEn:"You got " + c.correct + "/21 blanks on Floor 7, " + (CLOZE_PASS - c.correct) +
+      " short of the top-floor line (" + CLOZE_PASS + "), total score " + state.score +
+      ". Check your check-out report and review list, drill the missed words, then challenge again!",
+    actions:[{label:"看退房報告<small>CHECK-OUT REPORT</small>", primary:true, fn:function(){ finishRun(false); }}]
+  });
+  renderFloors();
+}
+/* Floor 7 input wiring (delegated; chips/blanks are rebuilt each run) */
+$("cloze-chips").addEventListener("click", function(e){
+  var chip = e.target.closest ? e.target.closest("[data-chip]") : null;
+  if(!chip || chip.disabled || !state.cloze || state.cloze.submitted) return;
+  var id = chip.getAttribute("data-chip");
+  state.cloze.selected = state.cloze.selected === id ? "" : id;
+  refreshClozeUI();
+});
+$("cloze-chips").addEventListener("dragstart", function(e){
+  var chip = e.target.closest ? e.target.closest("[data-chip]") : null;
+  if(!chip || chip.disabled || !state.cloze) return;
+  state.cloze.selected = chip.getAttribute("data-chip");
+  try{ e.dataTransfer.setData("text/plain", state.cloze.selected); e.dataTransfer.effectAllowed = "move"; }catch(err){}
+});
+$("cloze-email").addEventListener("change", function(e){
+  var sel = e.target.closest ? e.target.closest("[data-blank-select]") : null;
+  if(!sel || !state.cloze || state.cloze.submitted) return;
+  var i = Number(sel.getAttribute("data-blank-select"));
+  if(sel.value) assignCloze(i, sel.value); else clearClozeBlank(i);
+});
+$("cloze-email").addEventListener("pointerdown", function(e){
+  if(!state.cloze || state.cloze.submitted || !state.cloze.selected) return;
+  if(e.target.closest && e.target.closest("[data-clear]")) return;
+  var blank = e.target.closest ? e.target.closest("[data-blank]") : null;
+  if(blank){
+    e.preventDefault(); /* place the selected card; do not open the drop-down */
+    assignCloze(Number(blank.getAttribute("data-blank")), state.cloze.selected);
+  }
+}, true);
+$("cloze-email").addEventListener("click", function(e){
+  if(!state.cloze || state.cloze.submitted) return;
+  var clear = e.target.closest ? e.target.closest("[data-clear]") : null;
+  if(clear){ clearClozeBlank(Number(clear.getAttribute("data-clear"))); return; }
+  var blank = e.target.closest ? e.target.closest("[data-blank]") : null;
+  if(blank && state.cloze.selected && !(e.target.closest && e.target.closest("select"))){
+    assignCloze(Number(blank.getAttribute("data-blank")), state.cloze.selected);
+  }
+});
+$("cloze-email").addEventListener("dragover", function(e){
+  var blank = e.target.closest ? e.target.closest("[data-blank]") : null;
+  if(!blank || !state.cloze || state.cloze.submitted) return;
+  e.preventDefault();
+  try{ e.dataTransfer.dropEffect = "move"; }catch(err){}
+  blank.classList.add("dragover");
+});
+$("cloze-email").addEventListener("dragleave", function(e){
+  var blank = e.target.closest ? e.target.closest("[data-blank]") : null;
+  if(blank) blank.classList.remove("dragover");
+});
+$("cloze-email").addEventListener("drop", function(e){
+  var blank = e.target.closest ? e.target.closest("[data-blank]") : null;
+  if(!blank || !state.cloze || state.cloze.submitted) return;
+  e.preventDefault();
+  blank.classList.remove("dragover");
+  var id = "";
+  try{ id = e.dataTransfer.getData("text/plain"); }catch(err){}
+  assignCloze(Number(blank.getAttribute("data-blank")), id || state.cloze.selected);
+});
+$("btn-cloze-clear").addEventListener("click", function(){
+  var c = state.cloze;
+  if(!c || c.submitted) return;
+  c.fill = c.fill.map(function(){ return ""; });
+  c.selected = ""; c.armed = false;
+  refreshClozeUI();
+});
+$("btn-cloze-submit").addEventListener("click", submitCloze);
+$("btn-verify-play").addEventListener("click", function(){ if(state.cloze) speakVerifySegment(0.88); });
+$("btn-verify-slow").addEventListener("click", function(){ if(state.cloze) speakVerifySegment(0.65); });
+$("btn-verify-prev").addEventListener("click", function(){
+  if(state.cloze && state.cloze.seg > 0){ state.cloze.seg--; renderVerifySeg(true); }
+});
+$("btn-verify-next").addEventListener("click", function(){
+  if(!state.cloze) return;
+  if(state.cloze.seg < CLOZE_SEGMENTS.length - 1){ state.cloze.seg++; renderVerifySeg(true); }
+  else clozeEnd();
+});
 
 /* ================= Results ================= */
 function uniqueMissed(){
@@ -1232,7 +1741,7 @@ function stageLabelOf(r){ return r.stage === 0 ? "特訓 Review Drill" : "第 " 
    and the email-only resend must carry exactly the same report payload. */
 function reportStageLabel(){
   if(state.mode === "training") return "錯題特訓 Review Drill";
-  if(state.clearedAll) return "登頂 · 六關全通過 All 6 floors cleared";
+  if(state.clearedAll) return "登頂 · 七關全通過 All 7 floors cleared";
   var i = Math.max(0, Math.min(STAGES.length - 1, state.reachedStage - 1));
   return "到達第 " + state.reachedStage + " 關（" + STAGES[i].zh + "） Reached Floor " +
     state.reachedStage + " (" + STAGES[i].short + ")";
@@ -1240,7 +1749,7 @@ function reportStageLabel(){
 function buildReportPayload(missed){
   return {
     score: state.score,
-    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S6CLEAR" : "S" + state.reachedStage),
+    stage: state.mode === "training" ? "DRILL" : (state.clearedAll ? "S7CLEAR" : "S" + state.reachedStage),
     stageLabel: reportStageLabel(),
     reachedStage: state.reachedStage,
     cleared: !!state.clearedAll,
@@ -1264,14 +1773,17 @@ function buildReportPayload(missed){
   };
 }
 function renderStageReport(){
-  var head = "<div class='sr-head'><span>樓層 FLOOR</span><span>分數 SCORE</span><span>搶牌 CARDS</span><span>VIP 門檻 VIP LINE（900 分 pts）</span></div>";
+  var head = "<div class='sr-head'><span>樓層 FLOOR</span><span>分數 SCORE</span><span>答對 CORRECT</span><span>VIP 門檻 VIP LINE（900 分 pts）</span></div>";
   var rows = state.stageScores.map(function(r){
     var b = vipBadge(r.score);
     var pct = Math.min(100, Math.round(100 * r.score / VIP_LINE));
+    var passText = r.stage === 7
+      ? (r.passed ? " · 登頂 Top floor cleared" : " · 未登頂 Top floor not cleared")
+      : (r.passed ? " · 晉級 Passed" : " · 未晉級 Not passed");
     return "<div class='stage-row'>" +
-      "<span class='sr-name'>" + esc(stageLabelOf(r)) + "<small>" + esc(r.en) + (r.passed ? " · 晉級 Passed" : " · 未晉級 Not passed") + "</small></span>" +
+      "<span class='sr-name'>" + esc(stageLabelOf(r)) + "<small>" + esc(r.en) + passText + "</small></span>" +
       "<span class='sr-num'>" + r.score + "<small>分 pts</small></span>" +
-      "<span class='sr-num'>" + r.taken + " / " + r.answered + "<small>張 cards</small></span>" +
+      "<span class='sr-num'>" + r.taken + " / " + r.answered + "<small>" + esc(r.unit || "張 cards") + "</small></span>" +
       "<span class='vip-cell'><span class='vip-badge " + b.cls + "'>" + esc(b.text) + "</span>" +
       "<span class='vip-track'><span class='vip-fill' style='display:block;width:" + pct + "%'></span></span></span>" +
       "</div>";
@@ -1655,7 +2167,7 @@ function finishRun(cleared){
     + "<small>" + (state.mode === "training" ? "REVIEW DRILL CHECK-OUT" : state.clearedAll ? "CHAMPION CHECK-OUT" : "CHECK-OUT") + "</small>";
   $("result-who").textContent = who + "　·　翰林 III L6 · Getting Paid to Stay at Hotels";
   $("stat-score").textContent = state.score;
-  $("stat-stage").textContent = state.mode === "training" ? "特訓 Drill" : (state.clearedAll ? "6F ✓" : state.reachedStage + "F");
+  $("stat-stage").textContent = state.mode === "training" ? "特訓 Drill" : (state.clearedAll ? "7F ✓" : state.reachedStage + "F");
   $("stat-cards").textContent = state.takenTotal + " / " + state.answered;
   $("stat-acc").textContent = state.answered ? Math.round(100 * state.correctTotal / state.answered) + "%" : "—";
   renderStageReport();
@@ -1757,7 +2269,7 @@ document.addEventListener("keydown", function(e){
 /* ================= VIP honor wall (Top 10 per floor) =================
    Data comes from the teacher's Apps Script web app:
    GET APPS_SCRIPT_URL?action=vip
-     -> {stages: [[{class, seat, score}, ...] x6], total: [{class, seat, score}, ...]}
+     -> {stages: [[{class, seat, score}, ...] x7], total: [{class, seat, score}, ...]}
    Loading / empty / failure all degrade to a friendly note; the game never
    waits on this request. */
 var vipData = null;          /* {stages:[[...]], total:[...]} once loaded */
